@@ -2962,5 +2962,32 @@
       animate();
     };
   </script>
+  <script>
+  let wakeLock = null;
+
+  async function mantenerPantallaEncendida() {
+    if ('wakeLock' in navigator && !wakeLock) {
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => {
+          wakeLock = null;
+        });
+      } catch (err) {
+        // Si el celular tiene ahorro de batería extremo, falla en silencio sin dañar nada
+      }
+    }
+  }
+
+  // Se activa al instante en que Alina toca la pantalla ("Entrar")
+  window.addEventListener('pointerdown', mantenerPantallaEncendida);
+  window.addEventListener('click', mantenerPantallaEncendida);
+
+  // Si sale un momento de la página y regresa, vuelve a mantenerla encendida
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      mantenerPantallaEncendida();
+    }
+  });
+</script>
 </body>
 </html>
