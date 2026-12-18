@@ -1,0 +1,2966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>El Castillo de los 10 Meses — Para Alina</title>
+
+  <!-- Tipografía romántica clásica y lectura suave -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --gold: #ebd094;
+      --gold-deep: #c49442;
+      --glass-bg: rgba(12, 9, 18, 0.74);
+      --glass-border: rgba(235, 208, 148, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #05050f;
+      font-family: 'Quicksand', sans-serif;
+      color: #faf4ea;
+      touch-action: none;
+    }
+
+    .font-serif-romantic {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Viñeta cinematográfica nostálgica y oscura de castillo medieval */
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(255, 200, 120, 0.02) 34%,
+        rgba(10, 7, 16, 0.52) 78%,
+        rgba(4, 3, 9, 0.86) 100%
+      );
+    }
+
+    .cinema-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: radial-gradient(rgba(255, 232, 195, 0.7) 0.5px, transparent 0.5px);
+      background-size: 3px 3px;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 240, 205, 0.14);
+    }
+
+    .parchment-panel {
+      background: linear-gradient(165deg, rgba(28, 19, 24, 0.95) 0%, rgba(15, 11, 20, 0.97) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(235, 208, 148, 0.54);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.80), inset 0 0 42px rgba(235, 208, 148, 0.08);
+    }
+
+    .gold-glow-btn {
+      background: linear-gradient(135deg, #f8e5b8 0%, #d4a44e 52%, #eed18b 100%);
+      color: #1c1205;
+      box-shadow: 0 0 28px rgba(235, 208, 148, 0.44), 0 8px 24px rgba(0, 0, 0, 0.50);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .gold-glow-btn:active {
+      transform: scale(0.96);
+    }
+
+    .fade-screen {
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    .hidden-soft {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    .caption-enter {
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+
+    .caption-exit {
+      transform: translateY(24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    .toast-enter {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .toast-exit {
+      transform: translate(-50%, -18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    .letter-scroll {
+      user-select: text;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
+    .letter-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .letter-scroll::-webkit-scrollbar-thumb {
+      background: rgba(235, 208, 148, 0.45);
+      border-radius: 99px;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.92; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 3.2s ease-in-out infinite;
+    }
+
+    /* Chispas doradas cuando la carta se guarda en el corazón */
+    @keyframes sparkBurst {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+    .gold-spark {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fff8dc 0%, #ebd094 55%, transparent 100%);
+      box-shadow: 0 0 12px #ffd87d;
+      pointer-events: none;
+      z-index: 60;
+      animation: sparkBurst 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <!-- Escena 3D -->
+  <div id="canvas-container"></div>
+
+  <!-- Filtros cinematográficos cálidos y oscuros -->
+  <div class="cinema-vignette"></div>
+  <div class="cinema-grain"></div>
+
+  <!-- =========================================================
+       PORTADA / JARDÍN NOCTURNO FRENTE AL CASTILLO
+  ========================================================== -->
+  <div id="start-overlay" class="fade-screen fixed inset-0 z-40 flex flex-col items-center justify-between px-6 py-11 text-center bg-gradient-to-b from-[#050510]/76 via-transparent to-[#050510]/88">
+    <div class="mt-3">
+      <p class="text-[11px] tracking-[0.34em] uppercase text-[#ebd094]/92 mb-2">Con la bendición de Dios</p>
+      <h1 id="cover-title" class="font-serif-romantic text-4xl sm:text-6xl font-semibold tracking-wide text-[#fffaf0] drop-shadow-[0_4px_26px_rgba(235,208,148,0.45)]">
+        El Castillo de los 10 Meses
+      </h1>
+      <div class="w-28 h-[1px] mx-auto my-3 bg-gradient-to-r from-transparent via-[#ebd094] to-transparent"></div>
+      <p id="cover-subtitle" class="font-serif-romantic italic text-2xl sm:text-3xl text-[#f5e1b3]">
+        Para Alina · Con todo mi amor
+      </p>
+    </div>
+
+    <div class="mb-3 flex flex-col items-center gap-4 max-w-xs w-full">
+      <p class="text-xs sm:text-sm text-[#f5efe4]/86 leading-relaxed">
+        Sube el volumen de tu celular, ponte cómoda y camina conmigo por los pasillos iluminados de nuestra historia.
+      </p>
+      <button id="btn-enter" class="gold-glow-btn w-full py-4 px-7 rounded-full font-serif-romantic text-xl font-bold tracking-wide cursor-pointer animate-pulse-soft">
+        Entrar al Castillo
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HUD SUPERIOR DISCRETO
+  ========================================================== -->
+  <div id="hud-top" class="fade-screen hidden-soft fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex items-start justify-between gap-2 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-3.5 py-2 pointer-events-auto max-w-[60%]">
+      <div id="hud-level-name" class="font-serif-romantic text-sm sm:text-lg font-semibold text-[#f7e5bc] leading-tight truncate">
+        Jardín del Castillo
+      </div>
+      <div class="flex items-center gap-1.5 mt-0.5">
+        <span id="hud-progress-text" class="text-[10px] text-[#ebd094] font-semibold tracking-wide">0 / 10</span>
+        <span id="hud-stars" class="text-[9px] tracking-[0.12em] text-[#ebd094]/80">☆☆☆☆☆☆☆☆☆☆</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 pointer-events-auto">
+      <button id="btn-skip-dance" title="Ir al Balcón y la Carta" class="glass-panel h-9 px-2.5 rounded-full flex items-center justify-center text-[11px] text-[#f5e1b3]/85 active:scale-95 transition">
+        ✨ Balcón
+      </button>
+      <button id="btn-pause" title="Pausar / Continuar" class="glass-panel w-9 h-9 rounded-full flex items-center justify-center text-[#f7e5bc] active:scale-95 transition">
+        <span id="icon-pause" class="text-xs">⏸</span>
+      </button>
+      <button id="btn-mute" title="Silenciar / Activar música" class="glass-panel w-9 h-9 rounded-full flex items-center justify-center text-[#f7e5bc] active:scale-95 transition">
+        <span id="icon-mute" class="text-sm">♪</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ETIQUETA FLOTANTE DE CANCIÓN DEL BAILE
+  ========================================================== -->
+  <div id="song-toast" class="toast-exit fixed top-20 left-1/2 z-30 pointer-events-none w-[90%] max-w-xs">
+    <div class="glass-panel rounded-full px-4 py-2 text-center border border-[#ebd094]/50">
+      <p id="song-toast-text" class="text-xs font-medium text-[#f8e6be] tracking-wide truncate">
+        ♪ Ahora suena: Que te quiero — Rabito
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PLACA DORADA NOSTÁLGICA DE CADA CUADRO
+  ========================================================== -->
+  <div id="photo-caption" class="caption-exit fixed bottom-5 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-20 pointer-events-auto">
+    <div class="glass-panel rounded-3xl p-4 sm:p-5 text-center relative overflow-hidden">
+      <div class="flex items-center justify-center gap-2 mb-1">
+        <span class="w-5 h-[1px] bg-[#ebd094]/60"></span>
+        <span id="caption-month" class="text-[11px] uppercase tracking-[0.26em] text-[#ebd094] font-semibold">Mes 1</span>
+        <span class="w-5 h-[1px] bg-[#ebd094]/60"></span>
+      </div>
+      <h2 id="caption-title" class="font-serif-romantic text-2xl sm:text-3xl font-semibold text-[#fffaf0] leading-snug">
+        Donde Dios cruzó nuestros caminos
+      </h2>
+      <p id="caption-message" class="text-xs sm:text-sm text-[#f2eadc]/92 mt-1.5 leading-relaxed"></p>
+
+      <div id="caption-progress-wrap" class="w-full h-[2.5px] bg-white/10 rounded-full mt-3.5 overflow-hidden">
+        <div id="caption-progress-bar" class="h-full bg-gradient-to-r from-[#c49442] to-[#fff2cc] w-0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BOTÓN DE LEER LA CARTA DE ENRIQUE (EN EL BALCÓN)
+  ========================================================== -->
+  <div id="receive-letter-wrap" class="caption-exit fixed bottom-8 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-xs z-30 pointer-events-auto text-center">
+    <div class="glass-panel rounded-3xl p-4 space-y-3 border border-[#ebd094]/50">
+      <p class="font-serif-romantic italic text-xl text-[#f7e5bc]">
+        Enrique te espera bajo las estrellas…
+      </p>
+      <button id="btn-receive-letter" class="gold-glow-btn w-full py-3.5 px-5 rounded-full font-serif-romantic text-lg font-bold tracking-wide cursor-pointer animate-pulse-soft">
+        💌 Leer la carta de Enrique
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SUBTÍTULOS POÉTICOS DURANTE EL BAILE DE 45 SEGUNDOS
+  ========================================================== -->
+  <div id="dance-subtitle-wrap" class="caption-exit fixed bottom-8 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-20 pointer-events-none text-center">
+    <div class="glass-panel rounded-3xl px-5 py-3.5 border border-[#ebd094]/40">
+      <p id="dance-subtitle-text" class="font-serif-romantic italic text-xl sm:text-2xl text-[#fff7e6] leading-snug">
+        Bailar contigo bajo las estrellas…
+      </p>
+      <div class="w-full h-[2px] bg-white/10 rounded-full mt-2.5 overflow-hidden">
+        <div id="dance-progress-bar" class="h-full bg-gradient-to-r from-[#c49442] via-[#ffe6a8] to-[#f8c6d8] w-0"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MENSAJE FINAL EN EL CIELO CON LOS COHETES
+  ========================================================== -->
+  <div id="fireworks-banner" class="fade-screen hidden-soft fixed top-20 sm:top-24 left-4 right-4 z-20 pointer-events-none text-center">
+    <div class="max-w-lg mx-auto px-4 py-4 rounded-3xl bg-gradient-to-b from-[#080614]/55 via-[#080614]/35 to-transparent">
+      <h2 class="font-serif-romantic text-4xl sm:text-5xl font-semibold text-[#fffaf0] drop-shadow-[0_4px_24px_rgba(255,215,130,0.65)]">
+        Gracias por existir, Alina
+      </h2>
+      <div class="w-24 h-[1px] mx-auto my-2.5 bg-gradient-to-r from-transparent via-[#ebd094] to-transparent"></div>
+      <p class="font-serif-romantic italic text-xl sm:text-2xl text-[#f7e2b5] drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
+        Esto ha sido apenas el hermoso inicio de nuestra historia…
+      </p>
+      <p class="text-xs sm:text-sm tracking-[0.16em] uppercase text-[#ffe9be]/90 mt-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+        Felices 10 meses · Con Dios siempre en nuestro camino · Te amo
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CARTA DE ENRIQUE EN PERGAMINO ROMÁNTICO
+  ========================================================== -->
+  <div id="letter-modal" class="fade-screen hidden-soft fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/78 backdrop-blur-md">
+    <div class="parchment-panel rounded-3xl max-w-md w-full max-h-[86dvh] flex flex-col overflow-hidden">
+      <div class="px-6 pt-6 pb-3 text-center border-b border-[#ebd094]/25">
+        <p class="text-[10px] uppercase tracking-[0.32em] text-[#ebd094]">Con todo mi amor y gratitud a Dios</p>
+        <h2 id="letter-title" class="font-serif-romantic text-3xl font-semibold text-[#fffaf0] mt-1">
+          Felices 10 Meses, Alina
+        </h2>
+      </div>
+
+      <div id="letter-body" class="letter-scroll px-6 py-5 overflow-y-auto space-y-3.5 text-sm sm:text-base text-[#f6efe2]/95 leading-relaxed font-light"></div>
+
+      <div class="px-6 pb-6 pt-3 border-t border-[#ebd094]/25">
+        <button id="btn-close-letter" class="gold-glow-btn w-full py-3.5 rounded-full font-serif-romantic text-lg font-bold tracking-wide cursor-pointer">
+          Guardar en mi corazón
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: 5 PROMESAS DE ESTRELLAS
+  ========================================================== -->
+  <div id="promises-modal" class="fade-screen hidden-soft fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="parchment-panel rounded-3xl max-w-md w-full max-h-[84dvh] flex flex-col overflow-hidden">
+      <div class="px-6 pt-5 pb-3 text-center border-b border-[#ebd094]/25">
+        <p class="text-[10px] uppercase tracking-[0.32em] text-[#ebd094]">✦ Promesas delante de Dios ✦</p>
+        <h2 class="font-serif-romantic text-3xl font-semibold text-[#fffaf0] mt-1">Mis 5 Promesas para Ti</h2>
+      </div>
+      <div id="promises-list" class="letter-scroll px-5 py-4 overflow-y-auto space-y-3"></div>
+      <div class="px-6 pb-5 pt-3 border-t border-[#ebd094]/25">
+        <button id="btn-close-promises" class="gold-glow-btn w-full py-3 rounded-full font-serif-romantic text-lg font-bold tracking-wide cursor-pointer">
+          Volver al cielo estrellado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BARRA DE VISOR DE FOTOS (MODO "VER FOTOS")
+  ========================================================== -->
+  <div id="photo-viewer-bar" class="fade-screen hidden-soft fixed bottom-3 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-30 pointer-events-auto">
+    <div class="glass-panel rounded-3xl p-2.5 grid grid-cols-3 gap-2">
+      <button id="btn-viewer-prev" class="py-2.5 px-2 rounded-2xl border border-[#ebd094]/45 text-[#f7e5bc] bg-white/5 text-xs font-semibold active:scale-95">
+        ← Anterior
+      </button>
+      <button id="btn-viewer-back" class="gold-glow-btn py-2.5 px-2 rounded-2xl font-serif-romantic text-sm font-bold">
+        ✨ Balcón
+      </button>
+      <button id="btn-viewer-next" class="py-2.5 px-2 rounded-2xl border border-[#ebd094]/45 text-[#f7e5bc] bg-white/5 text-xs font-semibold active:scale-95">
+        Siguiente →
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BARRA FINAL SIMPLE PARA CELULAR (DESPUÉS DE LOS COHETES)
+  ========================================================== -->
+  <div id="final-bar" class="fade-screen hidden-soft fixed bottom-3 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-30 pointer-events-auto">
+    <div class="glass-panel rounded-3xl p-2.5 grid grid-cols-4 gap-1.5">
+      <button id="btn-open-promises" class="py-2.5 px-1.5 rounded-2xl border border-[#ebd094]/45 text-[#f7e5bc] bg-white/5 text-[11px] font-semibold active:scale-95">
+        ✨ Promesas
+      </button>
+      <button id="btn-view-photos" class="py-2.5 px-1.5 rounded-2xl border border-[#ebd094]/45 text-[#f7e5bc] bg-white/5 text-[11px] font-semibold active:scale-95">
+        🖼️ Ver fotos
+      </button>
+      <button id="btn-dance-again" class="py-2.5 px-1.5 rounded-2xl border border-[#ebd094]/45 text-[#f7e5bc] bg-white/5 text-[11px] font-semibold active:scale-95">
+        💃 Bailar
+      </button>
+      <button id="btn-replay" class="gold-glow-btn py-2.5 px-1.5 rounded-2xl font-serif-romantic text-xs font-bold leading-tight">
+        🔁 Repetir
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CONFIGURACIÓN SÚPER FÁCIL PARA GITHUB PAGES + MOTOR 3D
+  ========================================================== -->
+  <script>
+    /*************************************************************************
+     *  CONFIGURACIÓN FÁCIL PARA GITHUB PAGES
+     *  1. Crea una carpeta "fotos" con tus fotos: foto1.jpg hasta foto10.jpg
+     *  2. Crea una carpeta "musica" y guarda ahí:
+     *       - "que-te-quiero.mp3"  (suena automáticamente al empezar el baile!)
+     *       - "cancion.mp3"        (opcional para el recorrido del castillo;
+     *                               si no existe, suena el piano nostálgico interno)
+     *  3. Ajusta "musicaBaileInicioSegundos" al segundo exacto donde empieza
+     *     "Tú naciste siendo bella..." en tu archivo MP3.
+     *************************************************************************/
+    const CONFIG = {
+      nombreElla: "Alina",
+      nombreEl: "Enrique",
+      tituloPortada: "El Castillo de los 10 Meses",
+      subtituloPortada: "Para Alina · Con todo mi amor",
+
+      // MÚSICA DEL RECORRIDO POR EL CASTILLO (opcional; piano nostálgico interno si no existe)
+      musicaCastillo: "musica/cancion.mp3",
+
+      // MÚSICA DEL BAILE DE 45 SEGUNDOS (entra justo al tocar "Guardar en mi corazón")
+      musicaBaile: "musica/que-te-quiero.mp3",
+      musicaBaileTitulo: "Que te quiero — Rabito",
+      // Cambia este número al segundo exacto donde empieza "Tú naciste siendo bella..." (ej. 32 o 45)
+      musicaBaileInicioSegundos: 79 ,
+
+      duracionBaileSegundos: 45,
+      tiempoPorFoto: 6500,
+
+      // 10 FOTOS GIGANTES (2 por cada uno de los 5 niveles del castillo)
+      fotos: [
+        {
+          nivel: 1,
+          nombreNivel: "Nivel 1 · Gran Vestíbulo y Chimenea",
+          mes: "Mes 1",
+          titulo: "Donde Dios cruzó nuestros caminos",
+          dedicatoria: "Le doy gracias a Dios por el día en que te puso en mi vida, Alina. Desde el primer instante tu sonrisa llenó mi corazón de paz. Te amo.",
+          ruta: "fotos/foto1.jpg"
+        },
+        {
+          nivel: 1,
+          nombreNivel: "Nivel 1 · Gran Vestíbulo y Chimenea",
+          mes: "Mes 2",
+          titulo: "Nuestras primeras risas",
+          dedicatoria: "Cada conversación contigo se volvió una bendición diaria. Gracias a Dios por regalarme la dicha de escuchar tu risa. Te amo.",
+          ruta: "fotos/foto2.jpg"
+        },
+        {
+          nivel: 2,
+          nombreNivel: "Nivel 2 · Galería de la Música y Vitrales",
+          mes: "Mes 3",
+          titulo: "Miradas llenas de paz",
+          dedicatoria: "A tu lado aprendí que el amor que viene de Dios es sereno, noble y verdadero. Mirarte es sentir que todo está bien. Te amo.",
+          ruta: "fotos/foto3.jpg"
+        },
+        {
+          nivel: 2,
+          nombreNivel: "Nivel 2 · Galería de la Música y Vitrales",
+          mes: "Mes 4",
+          titulo: "Mi lugar seguro",
+          dedicatoria: "En tus abrazos encontré el hogar más bonito que Dios me pudo regalar en esta tierra. Gracias por cuidarme así. Te amo.",
+          ruta: "fotos/foto4.jpg"
+        },
+        {
+          nivel: 3,
+          nombreNivel: "Nivel 3 · Biblioteca de los Recuerdos",
+          mes: "Mes 5",
+          titulo: "Pequeños instantes eternos",
+          dedicatoria: "Hasta los días más simples contigo se convierten en recuerdos dorados que atesoro con gratitud a Dios. Te amo.",
+          ruta: "fotos/foto5.jpg"
+        },
+        {
+          nivel: 3,
+          nombreNivel: "Nivel 3 · Biblioteca de los Recuerdos",
+          mes: "Mes 6",
+          titulo: "Medio año de la mano",
+          dedicatoria: "Seis meses bastaron para agradecerle a Dios en oración por permitirme caminar contigo, honrarte y cuidarte cada día. Te amo.",
+          ruta: "fotos/foto6.jpg"
+        },
+        {
+          nivel: 4,
+          nombreNivel: "Nivel 4 · El Dormitorio Real",
+          mes: "Mes 7",
+          titulo: "Bajo el mismo cielo",
+          dedicatoria: "Cada noche miro las estrellas y le doy gracias a Dios por tu vida, por tu fe y por la luz tan hermosa que traes a mis días. Te amo.",
+          ruta: "fotos/foto7.jpg"
+        },
+        {
+          nivel: 4,
+          nombreNivel: "Nivel 4 · El Dormitorio Real",
+          mes: "Mes 8",
+          titulo: "Tu dulzura y tu corazón",
+          dedicatoria: "Admiro tu alma noble, tu ternura y la manera tan bonita en que haces florecer todo lo que tocas. Te amo profundamente.",
+          ruta: "fotos/foto8.jpg"
+        },
+        {
+          nivel: 5,
+          nombreNivel: "Nivel 5 · Salón Dorado de la Promesa",
+          mes: "Mes 9",
+          titulo: "Casi un año de bendición",
+          dedicatoria: "Cada paso que damos juntos confirma que cuando Dios está en el centro, el amor se vuelve cada día más fuerte y hermoso. Te amo.",
+          ruta: "fotos/foto9.jpg"
+        },
+        {
+          nivel: 5,
+          nombreNivel: "Nivel 5 · Salón Dorado de la Promesa",
+          mes: "Mes 10",
+          titulo: "Felices 10 meses, mi amor",
+          dedicatoria: "Gracias a Dios por estos 10 meses maravillosos a tu lado, Alina. Eres mi alegría, mi calma y mi oración respondida. Te amo con toda mi alma.",
+          ruta: "fotos/foto10.jpg"
+        }
+      ],
+
+      // CARTA FINAL DE ENRIQUE PARA ALINA
+      carta: {
+        titulo: "Felices 10 Meses, Alina",
+        parrafos: [
+          "Mi amada Alina,",
+          "Hoy celebramos 10 meses juntos y mi corazón no puede evitar llenarse de una gratitud inmensa hacia Dios por haber unido nuestras vidas. No creo en las casualidades; creo con toda mi fe que Él te puso en mi camino en el momento perfecto para enseñarme lo hermoso que es amar en paz, con respeto y con el corazón sincero.",
+          "Cada pasillo y cada cuadro de este castillo guarda un pedacito de lo feliz que me haces. Admiro tu belleza, no solo la que ilumina cualquier lugar cuando sonríes, sino la belleza de tu alma, tu dulzura, tu nobleza y la fe tan bonita que llevas dentro.",
+          "En estos 10 meses has transformado mis días en un regalo constante. Contigo aprendí que las conversaciones más sencillas pueden ser eternas, que un abrazo tuyo calma cualquier tormenta y que caminar de tu mano es el lugar donde siempre quiero estar.",
+          "Le pido a Dios que nos siga bendiciendo, cuidando nuestro amor y guiando cada paso que demos juntos. Quiero seguir construyendo recuerdos contigo, reír contigo, orar contigo y elegirte todos los días de mi vida.",
+          "Gracias por existir, mi amor. Gracias por dejarme amarte y por regalarme estos 10 meses que se sienten como un milagro. Te amo hoy, te amo mañana y te amo siempre."
+        ],
+        firma: "Con todo mi amor, Enrique"
+      },
+
+      // SUBTÍTULOS DURANTE EL BAILE DE 45 SEGUNDOS
+      subtitulosBaile: [
+        "Bailar contigo bajo las estrellas…",
+        "Gracias a Dios por tu vida, mi amada Alina…",
+        "Diez meses que se sienten como un milagro…",
+        "Cada giro contigo es mi lugar favorito en el mundo…",
+        "Te amo más de lo que las palabras alcanzan…"
+      ],
+
+      // 5 PROMESAS DELANTE DE DIOS
+      promesas: [
+        {
+          titulo: "Poner a Dios siempre en el centro",
+          texto: "Prometo orar por ti y por nosotros, dejando que Dios guíe nuestros pasos y bendiga nuestro amor cada día."
+        },
+        {
+          titulo: "Cuidar y honrar tu corazón",
+          texto: "Prometo ser tu refugio, escucharte con paciencia y recordarte siempre lo valiosa y amada que eres."
+        },
+        {
+          titulo: "Amarte en paz y con verdad",
+          texto: "Prometo elegirte con ternura, respeto y fidelidad en los días soleados y también cuando lleguen las pruebas."
+        },
+        {
+          titulo: "Llenar nuestra vida de recuerdos",
+          texto: "Prometo seguir creando momentos inolvidables contigo, risas, sueños compartidos y tardes tranquilas de la mano."
+        },
+        {
+          titulo: "Caminar hacia el futuro contigo",
+          texto: "Prometo que estos 10 meses son apenas el hermoso comienzo de una historia escrita con la bendición de Dios. Te amo."
+        }
+      ]
+    };
+
+    /*************************************************************************
+     *  MOTOR DE AUDIO (DESBLOQUEO MÓVIL iOS/ANDROID + CROSSFADE + COHETES)
+     *************************************************************************/
+    class CastleAudioManager {
+      constructor() {
+        this.muted = false;
+        this.initialized = false;
+        this.inDanceStage = false;
+
+        this.audioCastillo = null;
+        this.audioBaile = null;
+        this.castilloReady = false;
+        this.baileReady = false;
+
+        this.ctx = null;
+        this.masterGain = null;
+        this.bus = null;
+        this.synthRunning = false;
+        this.synthWaltzMode = false;
+      }
+
+      // Se ejecuta DIRECTAMENTE en el tap de "Entrar al Castillo" para desbloquear audio en iOS/Android
+      unlockAndStart() {
+        if (this.initialized) return;
+        this.initialized = true;
+
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!this.ctx) this.ctx = new AudioCtx();
+          if (this.ctx.state === "suspended") this.ctx.resume();
+        } catch (e) {}
+
+        // 1. Música del castillo (opcional)
+        if (CONFIG.musicaCastillo) {
+          this.audioCastillo = new Audio(CONFIG.musicaCastillo);
+          this.audioCastillo.loop = true;
+          this.audioCastillo.preload = "auto";
+          this.audioCastillo.volume = 0;
+          this.audioCastillo.addEventListener("error", () => {
+            this.castilloReady = false;
+            if (!this.inDanceStage) this.startSynth();
+          });
+          const p1 = this.audioCastillo.play();
+          if (p1 && p1.then) {
+            p1.then(() => {
+              this.castilloReady = true;
+              this.fadeAudio(this.audioCastillo, 0.50, 2200);
+            }).catch(() => {
+              this.castilloReady = false;
+              this.startSynth();
+            });
+          }
+        } else {
+          this.startSynth();
+        }
+
+        // 2. Pre-desbloquear silenciosamente la canción del baile ("Que te quiero — Rabito")
+        if (CONFIG.musicaBaile) {
+          this.audioBaile = new Audio(CONFIG.musicaBaile);
+          this.audioBaile.loop = true;
+          this.audioBaile.preload = "auto";
+          this.audioBaile.muted = true;
+          this.audioBaile.volume = 0;
+          this.audioBaile.addEventListener("error", () => { this.baileReady = false; });
+
+          const p2 = this.audioBaile.play();
+          if (p2 && p2.then) {
+            p2.then(() => {
+              this.audioBaile.pause();
+              try {
+                this.audioBaile.currentTime = CONFIG.musicaBaileInicioSegundos || 0;
+              } catch (e) {}
+              this.audioBaile.muted = this.muted;
+              this.baileReady = true;
+            }).catch(() => {
+              this.baileReady = false;
+            });
+          }
+        }
+      }
+
+      fadeAudio(audioEl, targetVol, durationMs, onDone) {
+        if (!audioEl) return;
+        const startVol = audioEl.volume;
+        const startTime = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - startTime) / durationMs);
+          audioEl.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+          if (t < 1) requestAnimationFrame(step);
+          else if (onDone) onDone();
+        };
+        requestAnimationFrame(step);
+      }
+
+      // Crossfade suave al empezar el baile de 45 segundos
+      startDanceMusic() {
+        this.inDanceStage = true;
+
+        const toast = document.getElementById("song-toast");
+        const toastText = document.getElementById("song-toast-text");
+        if (toast && toastText) {
+          toastText.textContent = `♪ Ahora suena: ${CONFIG.musicaBaileTitulo}`;
+          toast.classList.remove("toast-exit");
+          toast.classList.add("toast-enter");
+          setTimeout(() => {
+            toast.classList.remove("toast-enter");
+            toast.classList.add("toast-exit");
+          }, 5600);
+        }
+
+        if (this.audioBaile && this.baileReady) {
+          if (this.audioCastillo && !this.audioCastillo.paused) {
+            this.fadeAudio(this.audioCastillo, 0, 1800, () => {
+              try { this.audioCastillo.pause(); } catch (e) {}
+            });
+          }
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.7);
+          }
+          try {
+            this.audioBaile.currentTime = CONFIG.musicaBaileInicioSegundos || 0;
+          } catch (e) {}
+          this.audioBaile.muted = this.muted;
+          this.audioBaile.volume = 0;
+          const p = this.audioBaile.play();
+          if (p && p.then) {
+            p.then(() => this.fadeAudio(this.audioBaile, 0.65, 2200))
+             .catch(() => this.switchSynthToWaltz());
+          }
+        } else {
+          this.switchSynthToWaltz();
+        }
+      }
+
+      resetToCastleMusic() {
+        this.inDanceStage = false;
+        this.synthWaltzMode = false;
+        if (this.audioBaile && !this.audioBaile.paused) {
+          this.fadeAudio(this.audioBaile, 0, 800, () => {
+            try {
+              this.audioBaile.pause();
+              this.audioBaile.currentTime = CONFIG.musicaBaileInicioSegundos || 0;
+            } catch (e) {}
+          });
+        }
+        if (this.audioCastillo && this.castilloReady) {
+          this.audioCastillo.muted = this.muted;
+          this.audioCastillo.play().catch(() => {});
+          this.fadeAudio(this.audioCastillo, 0.50, 1200);
+        } else {
+          if (!this.synthRunning) this.startSynth();
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.38, this.ctx.currentTime, 0.5);
+          }
+        }
+      }
+
+      switchSynthToWaltz() {
+        this.synthWaltzMode = true;
+        if (!this.synthRunning) this.startSynth();
+        if (this.masterGain && this.ctx && !this.muted) {
+          this.masterGain.gain.setTargetAtTime(0.44, this.ctx.currentTime, 0.8);
+        }
+      }
+
+      startSynth() {
+        if (this.synthRunning) return;
+        this.synthRunning = true;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!this.ctx) this.ctx = new AudioCtx();
+          if (this.ctx.state === "suspended") this.ctx.resume();
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+          this.masterGain.gain.linearRampToValueAtTime(this.muted ? 0 : 0.38, this.ctx.currentTime + 2.2);
+
+          const lowpass = this.ctx.createBiquadFilter();
+          lowpass.type = "lowpass";
+          lowpass.frequency.value = 1750;
+
+          const delay = this.ctx.createDelay(1.0);
+          delay.delayTime.value = 0.44;
+          const fb = this.ctx.createGain();
+          fb.gain.value = 0.36;
+          const dFilter = this.ctx.createBiquadFilter();
+          dFilter.type = "lowpass";
+          dFilter.frequency.value = 1100;
+
+          delay.connect(dFilter);
+          dFilter.connect(fb);
+          fb.connect(delay);
+
+          lowpass.connect(this.masterGain);
+          lowpass.connect(delay);
+          delay.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+          this.bus = lowpass;
+
+          // Piano nostálgico del castillo (Am9 -> Fmaj7 -> Cmaj7 -> G6)
+          const castleChords = [
+            { bass: 110.00, arp: [220.00, 261.63, 329.63, 493.88, 329.63, 261.63] },
+            { bass: 87.31,  arp: [174.61, 220.00, 261.63, 329.63, 261.63, 220.00] },
+            { bass: 130.81, arp: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63] },
+            { bass: 98.00,  arp: [196.00, 246.94, 293.66, 329.63, 293.66, 246.94] }
+          ];
+          // Vals romántico lento para el baile (fallback si no se subió el MP3)
+          const waltzChords = [
+            { bass: 130.81, tri: [261.63, 329.63, 392.00], mel: [523.25, 659.25, 587.33] },
+            { bass: 123.47, tri: [246.94, 293.66, 392.00], mel: [493.88, 587.33, 523.25] },
+            { bass: 110.00, tri: [220.00, 261.63, 329.63], mel: [440.00, 523.25, 493.88] },
+            { bass: 87.31,  tri: [174.61, 220.00, 261.63], mel: [349.23, 440.00, 392.00] }
+          ];
+
+          let step = 0;
+          const tick = () => {
+            if (!this.ctx || this.ctx.state === "closed") return;
+            if (this.ctx.state === "suspended") this.ctx.resume();
+
+            if (this.synthWaltzMode) {
+              const ch = waltzChords[Math.floor(step / 3) % waltzChords.length];
+              const beat = step % 3;
+              if (beat === 0) {
+                this.playTone(ch.bass, "sine", 2.4, 0.16);
+                this.playTone(ch.bass * 2, "triangle", 1.8, 0.12);
+                this.playTone(ch.mel[0], "sine", 1.9, 0.08);
+              } else {
+                ch.tri.forEach((f) => this.playTone(f, "triangle", 1.1, 0.06));
+                this.playTone(ch.mel[beat], "sine", 1.3, 0.06);
+              }
+            } else {
+              const ch = castleChords[Math.floor(step / 6) % castleChords.length];
+              const sub = step % 6;
+              if (sub === 0) {
+                this.playTone(ch.bass, "sine", 4.2, 0.13);
+                this.playTone(ch.bass * 2, "triangle", 3.4, 0.14);
+              }
+              this.playTone(ch.arp[sub], "triangle", 2.4, 0.10);
+            }
+            step++;
+          };
+
+          tick();
+          setInterval(tick, 700);
+        } catch (e) {}
+      }
+
+      playTone(freq, type, dur, vol) {
+        if (!this.ctx || !this.bus) return;
+        const t = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0006, t + dur);
+        o.connect(g);
+        g.connect(this.bus);
+        o.start(t);
+        o.stop(t + dur + 0.06);
+      }
+
+      // Efecto suave y lejano de explosión de cohete mezclado debajo de la música
+      playFireworkPop() {
+        if (this.muted || !this.ctx) return;
+        try {
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          const t = this.ctx.currentTime;
+          const bufferSize = this.ctx.sampleRate * 0.45;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.12));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(680, t);
+          filter.frequency.exponentialRampToValueAtTime(120, t + 0.4);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(t);
+        } catch (e) {}
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.audioCastillo) this.audioCastillo.muted = this.muted;
+        if (this.audioBaile) this.audioBaile.muted = this.muted;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : (this.synthWaltzMode ? 0.44 : 0.38), this.ctx.currentTime, 0.12);
+        }
+        return this.muted;
+      }
+    }
+
+    const audioManager = new CastleAudioManager();
+
+    /*************************************************************************
+     *  ALTURAS Y NIVELES DEL CASTILLO
+     *************************************************************************/
+    function getFloorY(z) {
+      if (z >= 7.5) return -0.6;
+      if (z > 4.5) return -0.6 * ((z - 4.5) / 3.0);
+      if (z >= -14) return 0.0;
+      if (z > -24) return 4.5 * ((-14 - z) / 10.0);
+      if (z >= -44) return 4.5;
+      if (z > -54) return 4.5 + 4.5 * ((-44 - z) / 10.0);
+      if (z >= -74) return 9.0;
+      if (z > -84) return 9.0 + 4.5 * ((-74 - z) / 10.0);
+      if (z >= -104) return 13.5;
+      if (z > -112) return 13.5 + 3.0 * ((-104 - z) / 8.0);
+      return 16.5;
+    }
+
+    function getLevelNameByZ(z) {
+      if (z > 4) return "Jardín del Castillo";
+      if (z >= -20) return CONFIG.fotos[0].nombreNivel;
+      if (z >= -50) return CONFIG.fotos[2].nombreNivel;
+      if (z >= -80) return CONFIG.fotos[4].nombreNivel;
+      if (z >= -109) return CONFIG.fotos[6].nombreNivel;
+      if (z >= -134) return CONFIG.fotos[8].nombreNivel;
+      return "El Balcón de las Estrellas";
+    }
+
+    /*************************************************************************
+     *  TEXTURAS PROCEDURALES MEDIEVALES (CANVAS)
+     *************************************************************************/
+    function createMedievalStoneTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#221f28";
+      ctx.fillRect(0, 0, 512, 512);
+      const rows = 8, cols = 4;
+      const rh = 512 / rows, cw = 512 / cols;
+      for (let r = 0; r < rows; r++) {
+        const offset = (r % 2) * (cw / 2);
+        for (let col = -1; col <= cols; col++) {
+          const v = 38 + Math.floor(Math.random() * 24);
+          ctx.fillStyle = `rgb(${v + 4}, ${v}, ${v + 8})`;
+          ctx.fillRect(col * cw + offset + 3, r * rh + 3, cw - 6, rh - 6);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createCarvedOakTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#2b160e";
+      ctx.fillRect(0, 0, 256, 512);
+      for (let x = 0; x < 256; x += 32) {
+        ctx.fillStyle = "rgba(12, 5, 2, 0.55)";
+        ctx.fillRect(x, 0, 3, 512);
+      }
+      // Herrajes y remaches medievales
+      ctx.fillStyle = "#18171c";
+      ctx.fillRect(0, 90, 256, 22);
+      ctx.fillRect(0, 370, 256, 22);
+      ctx.strokeStyle = "#8a6430";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(22, 30, 212, 180);
+      ctx.strokeRect(22, 240, 212, 230);
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createStainedGlassTexture(isRose = false) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#0e1226";
+      ctx.fillRect(0, 0, 256, 256);
+
+      if (isRose) {
+        const colors = ["#d49e42", "#9e3b58", "#4775b8", "#e8c47a"];
+        for (let i = 0; i < 12; i++) {
+          const a1 = (i / 12) * Math.PI * 2;
+          const a2 = ((i + 1) / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(128, 128);
+          ctx.arc(128, 128, 118, a1, a2);
+          ctx.closePath();
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.fill();
+          ctx.strokeStyle = "#120f1a";
+          ctx.lineWidth = 6;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(128, 128, 32, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffe5a3";
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0, "#4e73b8");
+        grad.addColorStop(0.5, "#7e5c9e");
+        grad.addColorStop(1, "#c99852");
+        ctx.fillStyle = grad;
+        ctx.fillRect(10, 10, 236, 236);
+        ctx.strokeStyle = "#14101c";
+        ctx.lineWidth = 7;
+        for (let x = 0; x <= 256; x += 64) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+        }
+        for (let y = 0; y <= 256; y += 64) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createLaceDressTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.75, "#fdfaf4");
+      g.addColorStop(1, "#f7eedf");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let x = 0; x < 512; x += 24) {
+        ctx.fillStyle = "rgba(218, 200, 175, 0.14)";
+        ctx.fillRect(x, 0, 8, 512);
+      }
+      for (let i = 0; i < 48; i++) {
+        const fx = Math.random() * 512;
+        const fy = 100 + Math.random() * 330;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255, 222, 232, 0.56)" : "rgba(240, 215, 165, 0.46)";
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(fx + Math.cos(a) * 5, fy + Math.sin(a) * 5, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "rgba(230, 192, 110, 0.85)";
+        ctx.beginPath();
+        ctx.arc(fx, fy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = "rgba(215, 188, 138, 0.65)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, 446); ctx.lineTo(512, 446); ctx.stroke();
+      for (let x = 16; x < 512; x += 32) {
+        ctx.beginPath(); ctx.arc(x, 472, 14, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "rgba(255, 250, 240, 0.94)";
+        ctx.beginPath(); ctx.arc(x, 472, 6, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createDarkMarbleTexture(tint = "#26212b", vein = "rgba(180, 155, 118, 0.18)") {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = vein;
+      for (let i = 0; i < 18; i++) {
+        ctx.beginPath();
+        ctx.lineWidth = 1 + Math.random() * 2;
+        let x = Math.random() * 512, y = 0;
+        ctx.moveTo(x, y);
+        for (let s = 0; s < 6; s++) {
+          x += (Math.random() - 0.5) * 110; y += 90;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(185, 155, 110, 0.15)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(0, 0, 256, 256);
+      ctx.strokeRect(256, 256, 256, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createCarpetTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#4a101d";
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = "#d4a44a";
+      ctx.fillRect(10, 0, 9, 256);
+      ctx.fillRect(237, 0, 9, 256);
+      ctx.fillStyle = "rgba(244, 215, 148, 0.34)";
+      ctx.fillRect(25, 0, 3, 256);
+      ctx.fillRect(228, 0, 3, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createDamaskWallTexture(base = "#211824", accent = "rgba(225, 190, 120, 0.08)") {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = accent;
+      for (let x = 0; x < 256; x += 32) ctx.fillRect(x, 0, 8, 256);
+      for (let y = 32; y < 210; y += 64) {
+        for (let x = 16; x < 256; x += 64) {
+          ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.fillStyle = "rgba(180, 145, 90, 0.22)";
+      ctx.fillRect(0, 226, 256, 30);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createGodRayTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 512;
+      const ctx = c.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, "rgba(170, 205, 255, 0.28)");
+      g.addColorStop(0.55, "rgba(215, 210, 235, 0.10)");
+      g.addColorStop(1, "rgba(255, 235, 200, 0.0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 512);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createTorchHaloTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+      g.addColorStop(0, "rgba(255, 240, 190, 0.95)");
+      g.addColorStop(0.32, "rgba(255, 165, 60, 0.55)");
+      g.addColorStop(0.68, "rgba(220, 95, 20, 0.18)");
+      g.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    /*************************************************************************
+     *  LIENZO ARTÍSTICO ROMÁNTICO (FALLBACK) + CARGA DE FOTOS REALES
+     *************************************************************************/
+    function createRomanticPlaceholderCanvas(foto, index) {
+      const c = document.createElement("canvas");
+      c.width = 1024; c.height = 768;
+      const ctx = c.getContext("2d");
+
+      const palettes = [
+        ["#141028", "#422548", "#d6a478"],
+        ["#111c33", "#2d4063", "#cfa980"],
+        ["#261428", "#5e3048", "#dfb488"],
+        ["#121d2e", "#2b4658", "#d4b589"],
+        ["#201730", "#4d355c", "#e6c695"]
+      ];
+      const pal = palettes[index % palettes.length];
+      const grad = ctx.createLinearGradient(0, 0, 1024, 768);
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(0.56, pal[1]);
+      grad.addColorStop(1, pal[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 768);
+
+      for (let i = 0; i < 80; i++) {
+        ctx.fillStyle = `rgba(255, 244, 220, ${0.24 + Math.random() * 0.7})`;
+        ctx.beginPath();
+        ctx.arc(Math.random() * 1024, Math.random() * 520, 1 + Math.random() * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.shadowColor = "rgba(255, 232, 180, 0.9)";
+      ctx.shadowBlur = 42;
+      ctx.fillStyle = "#fff5dd";
+      ctx.beginPath();
+      ctx.arc(512, 220, 54, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(240, 212, 148, 0.72)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(36, 36, 952, 696);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(50, 50, 924, 668);
+
+      ctx.fillStyle = "#fff7e8";
+      ctx.textAlign = "center";
+      ctx.font = "italic 600 68px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(foto.mes, 512, 415);
+
+      ctx.fillStyle = "rgba(255, 240, 212, 0.94)";
+      ctx.font = "400 40px 'Cormorant Garamond', Georgia, serif";
+      ctx.fillText(foto.titulo, 512, 484);
+
+      ctx.fillStyle = "rgba(255, 235, 195, 0.65)";
+      ctx.font = "400 22px Quicksand, sans-serif";
+      ctx.fillText(`Tu foto aquí — ${foto.ruta}`, 512, 642);
+
+      return c;
+    }
+
+    function loadPhotoIntoMaterial(material, foto, index) {
+      const tex = new THREE.CanvasTexture(createRomanticPlaceholderCanvas(foto, index));
+      tex.encoding = THREE.sRGBEncoding;
+      material.map = tex;
+      material.needsUpdate = true;
+
+      if (!foto.ruta) return;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 1024; c.height = 768;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#f4ede0";
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        const pad = 28;
+        const availW = c.width - pad * 2;
+        const availH = c.height - pad * 2;
+        const imgRatio = img.width / img.height;
+        const boxRatio = availW / availH;
+
+        let drawW, drawH;
+        if (imgRatio > boxRatio) {
+          drawW = availW; drawH = availW / imgRatio;
+        } else {
+          drawH = availH; drawW = availH * imgRatio;
+        }
+        const dx = (c.width - drawW) / 2;
+        const dy = (c.height - drawH) / 2;
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+
+        ctx.strokeStyle = "rgba(202, 165, 92, 0.72)";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(dx, dy, drawW, drawH);
+
+        const realTex = new THREE.CanvasTexture(c);
+        realTex.encoding = THREE.sRGBEncoding;
+        material.map = realTex;
+        material.needsUpdate = true;
+      };
+      img.src = foto.ruta;
+    }
+
+    /*************************************************************************
+     *  ESCENA THREE.JS — ILUMINACIÓN MEDIEVAL OSCURA + POOL DE 7 LUCES (60 FPS)
+     *************************************************************************/
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060612);
+    scene.fog = new THREE.FogExp2(0x0b0816, 0.0175);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 280);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.96;
+    container.appendChild(renderer.domElement);
+
+    function updateResponsiveCamera() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.fov = w < h ? 68 : 54;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener("resize", updateResponsiveCamera);
+    updateResponsiveCamera();
+
+    // --- POOL DE LUCES OPTIMIZADO PARA CELULAR (MÁXIMO 7 LUCES ACTIVAS) ---
+    // 1. Luz ambiental azul noche muy tenue (atmósfera medieval nostálgica)
+    scene.add(new THREE.HemisphereLight(0x4b5e94, 0x1a110e, 0.36));
+
+    // 2. Luz de luna suave entrando por los vitrales
+    const moonLight = new THREE.DirectionalLight(0x88a8e8, 0.32);
+    moonLight.position.set(16, 48, -95);
+    scene.add(moonLight);
+
+    // 3 & 4. Dos luces cálidas de antorchas que siguen dinámicamente las antorchas más cercanas a Alina
+    const torchLightA = new THREE.PointLight(0xff9a3c, 1.55, 19, 1.7);
+    const torchLightB = new THREE.PointLight(0xff8e30, 1.45, 19, 1.7);
+    scene.add(torchLightA);
+    scene.add(torchLightB);
+
+    // 5. Luz de galería dedicada al cuadro actual para que las fotos brillen vivas contra la piedra oscura
+    const galleryLight = new THREE.PointLight(0xffdea8, 1.35, 14, 1.5);
+    scene.add(galleryLight);
+
+    // 6. Luz perla/blanca suave dedicada exclusivamente a ALINA para que su vestido blanco floral luzca angelical
+    const alinaFollowLight = new THREE.PointLight(0xfffaf2, 1.20, 7.8, 1.6);
+    scene.add(alinaFollowLight);
+
+    // 7. Luz dinámica para el clímax de los fuegos artificiales en el cielo
+    const fireworkFlashLight = new THREE.PointLight(0xffd27d, 0, 55, 1.5);
+    fireworkFlashLight.position.set(0, 26, -155);
+    scene.add(fireworkFlashLight);
+
+    // Materiales compartidos
+    const matStone = new THREE.MeshStandardMaterial({ map: createMedievalStoneTexture(), roughness: 0.88 });
+    const matDarkMarble = new THREE.MeshStandardMaterial({ map: createDarkMarbleTexture("#241e28", "rgba(185,155,115,0.16)"), roughness: 0.32, metalness: 0.12 });
+    const matCreamMarble = new THREE.MeshStandardMaterial({ map: createDarkMarbleTexture("#dfd5c5", "rgba(150,125,95,0.22)"), roughness: 0.30, metalness: 0.08 });
+    const matCarpet = new THREE.MeshStandardMaterial({ map: createCarpetTexture(), roughness: 0.88 });
+    const matWallDamask = new THREE.MeshStandardMaterial({ map: createDamaskWallTexture("#211824", "rgba(230, 195, 125, 0.08)"), roughness: 0.82 });
+    const matWallWarm = new THREE.MeshStandardMaterial({ map: createDamaskWallTexture("#29171c", "rgba(235, 195, 130, 0.09)"), roughness: 0.80 });
+    const matGold = new THREE.MeshStandardMaterial({ color: 0xdfb460, roughness: 0.25, metalness: 0.86 });
+    const matGoldGlow = new THREE.MeshStandardMaterial({ color: 0xffe096, emissive: 0xdba038, emissiveIntensity: 0.42, roughness: 0.2, metalness: 0.85 });
+    const matIron = new THREE.MeshStandardMaterial({ color: 0x16151a, roughness: 0.48, metalness: 0.82 });
+    const matWood = new THREE.MeshStandardMaterial({ color: 0x331b11, roughness: 0.62 });
+    const matCarvedDoor = new THREE.MeshStandardMaterial({ map: createCarvedOakTexture(), roughness: 0.56 });
+    const matVelvetBurgundy = new THREE.MeshStandardMaterial({ color: 0x5c1525, roughness: 0.88 });
+    const matVelvetBlue = new THREE.MeshStandardMaterial({ color: 0x1a2844, roughness: 0.88 });
+    const matWhiteFabric = new THREE.MeshStandardMaterial({ color: 0xf7f2e8, roughness: 0.72 });
+    const matSheerWhite = new THREE.MeshStandardMaterial({ color: 0xfffdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide });
+    const matLeaf = new THREE.MeshStandardMaterial({ color: 0x1b3622, roughness: 0.82 });
+    const matRoseWhite = new THREE.MeshStandardMaterial({ color: 0xfff8f2, roughness: 0.42 });
+    const matRosePink = new THREE.MeshStandardMaterial({ color: 0xf0a8bc, roughness: 0.44 });
+    const matFlameCore = new THREE.MeshBasicMaterial({ color: 0xfff0b8 });
+    const matFlameOuter = new THREE.MeshBasicMaterial({ color: 0xff8c2b, transparent: true, opacity: 0.88 });
+    const matStainedGlass = new THREE.MeshBasicMaterial({ map: createStainedGlassTexture(false), transparent: true, opacity: 0.80 });
+    const matRoseWindow = new THREE.MeshBasicMaterial({ map: createStainedGlassTexture(true) });
+    const matGodRay = new THREE.MeshBasicMaterial({
+      map: createGodRayTexture(), transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const torchHaloMat = new THREE.SpriteMaterial({
+      map: createTorchHaloTexture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.78
+    });
+
+    /*************************************************************************
+     *  ELEMENTOS ANIMADOS, ANTORCHAS Y COLECCIONES
+     *************************************************************************/
+    let leftDoorPivot, rightDoorPivot, balconyDoorL, balconyDoorR;
+    const torchPositions = [];
+    const torchFlames = [];
+    const torchHalos = [];
+    const fireFlames = [];
+    const paintingObjects = [];
+    const floatingLanterns = [];
+    const fireworksRockets = [];
+    const fireworksBursts = [];
+
+    // Antorcha medieval de hierro forjado en la pared (con llama doble + halo + registro de posición)
+    function addWallTorch(x, y, z, side) {
+      const g = new THREE.Group();
+
+      const wallPlate = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.08), matIron);
+      g.add(wallPlate);
+
+      const bracket = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.38, 6), matIron);
+      bracket.rotation.x = Math.PI / 3;
+      bracket.position.set(0, -0.02, 0.16);
+      g.add(bracket);
+
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.035, 0.56, 8), matWood);
+      handle.rotation.x = 0.26;
+      handle.position.set(0, 0.14, 0.28);
+      g.add(handle);
+
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.06, 0.14, 8), matIron);
+      cup.position.set(0, 0.40, 0.35);
+      g.add(cup);
+
+      const outerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 7), matFlameOuter);
+      outerFlame.position.set(0, 0.58, 0.35);
+      outerFlame.userData = { phase: Math.random() * 6.28, baseY: 0.58 };
+      g.add(outerFlame);
+      torchFlames.push(outerFlame);
+
+      const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.20, 6), matFlameCore);
+      innerFlame.position.set(0, 0.54, 0.35);
+      innerFlame.userData = { phase: Math.random() * 6.28 + 1.5, baseY: 0.54 };
+      g.add(innerFlame);
+      torchFlames.push(innerFlame);
+
+      const halo = new THREE.Sprite(torchHaloMat.clone());
+      halo.scale.set(1.8, 1.8, 1);
+      halo.position.set(0, 0.56, 0.36);
+      halo.userData = { phase: Math.random() * 6.28 };
+      g.add(halo);
+      torchHalos.push(halo);
+
+      g.position.set(x, y, z);
+      if (side === "left") g.rotation.y = Math.PI / 2;
+      else if (side === "right") g.rotation.y = -Math.PI / 2;
+      else if (side === "front") g.rotation.y = 0;
+      else if (side === "back") g.rotation.y = Math.PI;
+      scene.add(g);
+
+      const worldPos = new THREE.Vector3(0, 0.56, 0.45);
+      g.localToWorld(worldPos);
+      torchPositions.push(worldPos);
+    }
+
+    // Brasero medieval de piedra con fuego para el jardín y el balcón
+    function addStoneBrazier(x, y, z) {
+      const g = new THREE.Group();
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.40, 1.15, 8), matStone);
+      ped.position.y = 0.575;
+      g.add(ped);
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.28, 0.32, 10), matIron);
+      bowl.position.y = 1.28;
+      g.add(bowl);
+
+      const fOuter = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.62, 7), matFlameOuter);
+      fOuter.position.y = 1.66;
+      fOuter.userData = { phase: Math.random() * 6.28, baseY: 1.66 };
+      g.add(fOuter);
+      torchFlames.push(fOuter);
+
+      const fInner = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.38, 6), matFlameCore);
+      fInner.position.y = 1.56;
+      fInner.userData = { phase: Math.random() * 6.28, baseY: 1.56 };
+      g.add(fInner);
+      torchFlames.push(fInner);
+
+      const halo = new THREE.Sprite(torchHaloMat.clone());
+      halo.scale.set(2.4, 2.4, 1);
+      halo.position.y = 1.65;
+      halo.userData = { phase: Math.random() * 6.28 };
+      g.add(halo);
+      torchHalos.push(halo);
+
+      g.position.set(x, y, z);
+      scene.add(g);
+      torchPositions.push(new THREE.Vector3(x, y + 1.8, z));
+    }
+
+    function addRoseBush(x, y, z, scale = 1, pink = false) {
+      const g = new THREE.Group();
+      const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 * scale, 1), matLeaf);
+      bush.position.y = 0.45 * scale;
+      g.add(bush);
+      const rMat = pink ? matRosePink : matRoseWhite;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const rose = new THREE.Mesh(new THREE.SphereGeometry(0.10 * scale, 7, 7), rMat);
+        rose.position.set(Math.cos(a) * 0.42 * scale, (0.45 + (i % 2) * 0.22) * scale, Math.sin(a) * 0.42 * scale);
+        g.add(rose);
+      }
+      g.position.set(x, y, z);
+      scene.add(g);
+    }
+
+    function addVaseWithRoses(x, y, z, scale = 1) {
+      const g = new THREE.Group();
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.26 * scale, 0.32 * scale, 0.9 * scale, 10), matStone);
+      ped.position.y = 0.45 * scale;
+      g.add(ped);
+      const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * scale, 0.11 * scale, 0.42 * scale, 10), matGold);
+      vase.position.y = 1.11 * scale;
+      g.add(vase);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.08 * scale, 7, 7), i % 2 === 0 ? matRoseWhite : matRosePink);
+        fl.position.set(Math.cos(a) * 0.12 * scale, 1.38 * scale, Math.sin(a) * 0.12 * scale);
+        g.add(fl);
+      }
+      g.position.set(x, y, z);
+      scene.add(g);
+    }
+
+    function addCandleChandelier(x, y, z, scale = 1) {
+      const g = new THREE.Group();
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 8), matIron);
+      rod.position.y = 0.9;
+      g.add(rod);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1 * scale, 0.055, 8, 22), matGold);
+      ring.rotation.x = Math.PI / 2;
+      g.add(ring);
+
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const cx = Math.cos(a) * 1.1 * scale;
+        const cz = Math.sin(a) * 1.1 * scale;
+        const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.24, 6), matWhiteFabric);
+        wax.position.set(cx, 0.12, cz);
+        g.add(wax);
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.055 * scale, 0.16 * scale, 6), matFlameCore);
+        flame.position.set(cx, 0.30, cz);
+        flame.userData = { phase: Math.random() * 6.28, baseY: 0.30 };
+        g.add(flame);
+        torchFlames.push(flame);
+      }
+      g.position.set(x, y, z);
+      scene.add(g);
+    }
+
+    function addMoonWindowWithGodRay(x, y, z, side) {
+      const g = new THREE.Group();
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 4.1), matStainedGlass);
+      g.add(glass);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 4.3, 0.12), matStone);
+      frame.position.z = -0.07;
+      g.add(frame);
+      const ray = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 8.8), matGodRay);
+      ray.position.set(0, -1.6, 3.2);
+      ray.rotation.x = -0.82;
+      g.add(ray);
+      g.position.set(x, y + 3.4, z);
+      g.rotation.y = side === "left" ? Math.PI / 2 : -Math.PI / 2;
+      scene.add(g);
+    }
+
+    function addColumn(x, y, z, height = 7.5, mat = matStone) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, height, 12), mat);
+      col.position.set(x, y + height / 2, z);
+      scene.add(col);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.95), matGold);
+      cap.position.set(x, y + height - 0.14, z);
+      scene.add(cap);
+    }
+
+    // --- MUEBLES DE LAS 5 SALAS ---
+    function addFireplace(x, y, z, rotY) {
+      const g = new THREE.Group();
+      const hearth = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.3, 0.95), matStone);
+      hearth.position.y = 1.15;
+      g.add(hearth);
+      const opening = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 0.98), matIron);
+      opening.position.y = 0.65;
+      g.add(opening);
+      const mantel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 1.15), matWood);
+      mantel.position.y = 2.35;
+      g.add(mantel);
+      for (let i = -1; i <= 1; i++) {
+        const f = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.68, 6), i === 0 ? matFlameCore : matFlameOuter);
+        f.position.set(i * 0.28, 0.45, 0.28);
+        f.userData = { phase: i * 2.1 };
+        g.add(f);
+        fireFlames.push(f);
+      }
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+    }
+
+    function addSofaAndCoffeeTable(x, y, z, rotY) {
+      const g = new THREE.Group();
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.45, 0.95), matVelvetBurgundy);
+      seat.position.y = 0.42;
+      g.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.80, 0.24), matVelvetBurgundy);
+      back.position.set(0, 0.95, -0.36);
+      g.add(back);
+      const table = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.10, 0.75), matWood);
+      table.position.set(0, 0.48, 1.35);
+      g.add(table);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.48, 8), matWood);
+      leg.position.set(0, 0.24, 1.35);
+      g.add(leg);
+      const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.22, 6), matWhiteFabric);
+      candle.position.set(0, 0.64, 1.35);
+      g.add(candle);
+      const fl = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.12, 6), matFlameCore);
+      fl.position.set(0, 0.80, 1.35);
+      fl.userData = { phase: 1.1, baseY: 0.80 };
+      g.add(fl);
+      torchFlames.push(fl);
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+    }
+
+    function addGrandPiano(x, y, z, rotY) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.32, 1.05), matIron);
+      body.position.y = 0.66;
+      g.add(body);
+      const keys = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.08, 0.34), matWhiteFabric);
+      keys.position.set(0, 0.82, 0.56);
+      g.add(keys);
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.52, 0.42), matVelvetBurgundy);
+      bench.position.set(0, 0.26, 1.25);
+      g.add(bench);
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+    }
+
+    function addBookshelf(x, y, z, rotY) {
+      const g = new THREE.Group();
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.9, 0.55), matWood);
+      frame.position.y = 1.95;
+      g.add(frame);
+      const bookColors = [0x6e2020, 0x223850, 0x2d4a30, 0x7c5826, 0x4b2a48];
+      for (let row = 0; row < 4; row++) {
+        for (let b = 0; b < 8; b++) {
+          const bk = new THREE.Mesh(
+            new THREE.BoxGeometry(0.24, 0.52 + (b % 2) * 0.08, 0.36),
+            new THREE.MeshStandardMaterial({ color: bookColors[(row + b) % bookColors.length], roughness: 0.78 })
+          );
+          bk.position.set(-1.0 + b * 0.28, 0.65 + row * 0.82, 0.12);
+          g.add(bk);
+        }
+      }
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+    }
+
+    function addWritingDesk(x, y, z, rotY) {
+      const g = new THREE.Group();
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.12, 0.85), matWood);
+      top.position.y = 0.85;
+      g.add(top);
+      [-0.75, 0.75].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.72), matWood);
+        leg.position.set(lx, 0.425, 0);
+        g.add(leg);
+      });
+      const globe = new THREE.Mesh(new THREE.SphereGeometry(0.20, 12, 12), matGold);
+      globe.position.set(0.55, 1.12, -0.1);
+      g.add(globe);
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+    }
+
+    function addCanopyBed(x, y, z, rotY) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.42, 3.0), matWood);
+      base.position.y = 0.21;
+      g.add(base);
+      const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.32, 2.85), matWhiteFabric);
+      mattress.position.y = 0.58;
+      g.add(mattress);
+      const blanket = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.34, 1.8), matVelvetBurgundy);
+      blanket.position.set(0, 0.60, 0.45);
+      g.add(blanket);
+      [[-1.18, -1.42], [1.18, -1.42], [-1.18, 1.42], [1.18, 1.42]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.85, 8), matWood);
+        post.position.set(px, 1.42, pz);
+        g.add(post);
+      });
+      const canopyTop = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.10, 3.0), matWhiteFabric);
+      canopyTop.position.y = 2.85;
+      g.add(canopyTop);
+      const drapeL = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.4), matSheerWhite);
+      drapeL.position.set(-1.18, 1.6, 0);
+      drapeL.rotation.y = Math.PI / 2;
+      g.add(drapeL);
+      const drapeR = drapeL.clone();
+      drapeR.position.x = 1.18;
+      g.add(drapeR);
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+    }
+
+    /*************************************************************************
+     *  CONSTRUCCIÓN DEL CASTILLO MEDIEVAL, 5 NIVELES Y BALCÓN
+     *************************************************************************/
+    function buildRoom({ zStart, zEnd, y, width, height, floorMat, wallMat, openBack = false }) {
+      const length = zStart - zEnd;
+      const zMid = (zStart + zEnd) / 2;
+
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(width, 0.4, length), floorMat);
+      floor.position.set(0, y - 0.2, zMid);
+      scene.add(floor);
+
+      const carpet = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.04, length - 0.4), matCarpet);
+      carpet.position.set(0, y + 0.02, zMid);
+      scene.add(carpet);
+
+      const ceil = new THREE.Mesh(new THREE.BoxGeometry(width, 0.4, length), matStone);
+      ceil.position.set(0, y + height + 0.2, zMid);
+      scene.add(ceil);
+
+      const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.5, height, length), wallMat);
+      wallL.position.set(-width / 2 - 0.25, y + height / 2, zMid);
+      scene.add(wallL);
+
+      const wallR = new THREE.Mesh(new THREE.BoxGeometry(0.5, height, length), wallMat);
+      wallR.position.set(width / 2 + 0.25, y + height / 2, zMid);
+      scene.add(wallR);
+
+      const sideW = Math.max(0.5, (width - 6.6) / 2);
+      if (width > 7) {
+        const fL = new THREE.Mesh(new THREE.BoxGeometry(sideW, height, 0.5), wallMat);
+        fL.position.set(-width / 2 + sideW / 2, y + height / 2, zStart);
+        scene.add(fL);
+        const fR = new THREE.Mesh(new THREE.BoxGeometry(sideW, height, 0.5), wallMat);
+        fR.position.set(width / 2 - sideW / 2, y + height / 2, zStart);
+        scene.add(fR);
+
+        if (!openBack) {
+          const bL = new THREE.Mesh(new THREE.BoxGeometry(sideW, height, 0.5), wallMat);
+          bL.position.set(-width / 2 + sideW / 2, y + height / 2, zEnd);
+          scene.add(bL);
+          const bR = new THREE.Mesh(new THREE.BoxGeometry(sideW, height, 0.5), wallMat);
+          bR.position.set(width / 2 - sideW / 2, y + height / 2, zEnd);
+          scene.add(bR);
+        }
+      }
+    }
+
+    function buildStaircase({ zStart, zEnd, yStart, yEnd, width = 6.4 }) {
+      const steps = 16;
+      const dz = (zStart - zEnd) / steps;
+      const dy = (yEnd - yStart) / steps;
+
+      for (let i = 0; i < steps; i++) {
+        const sy = yStart + dy * (i + 0.5);
+        const sz = zStart - dz * (i + 0.5);
+        const step = new THREE.Mesh(new THREE.BoxGeometry(width, dy + 0.25, dz + 0.08), matStone);
+        step.position.set(0, sy - 0.1, sz);
+        scene.add(step);
+
+        const runner = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.04, dz + 0.09), matCarpet);
+        runner.position.set(0, sy + dy / 2 + 0.03, sz);
+        scene.add(runner);
+      }
+
+      const len = Math.hypot(zStart - zEnd, yEnd - yStart);
+      const angle = Math.atan2(yEnd - yStart, zStart - zEnd);
+      [-width / 2 + 0.2, width / 2 - 0.2].forEach((bx) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, len), matGold);
+        rail.position.set(bx, (yStart + yEnd) / 2 + 1.15, (zStart + zEnd) / 2);
+        rail.rotation.x = angle;
+        scene.add(rail);
+      });
+
+      [-width / 2 - 0.25, width / 2 + 0.25].forEach((wx) => {
+        const sw = new THREE.Mesh(new THREE.BoxGeometry(0.5, 8.5, zStart - zEnd + 1), matStone);
+        sw.position.set(wx, (yStart + yEnd) / 2 + 3.2, (zStart + zEnd) / 2);
+        scene.add(sw);
+      });
+
+      // Antorchas medievales iluminando la subida de cada escalera
+      const zMid = (zStart + zEnd) / 2;
+      const yMid = (yStart + yEnd) / 2;
+      addWallTorch(-width / 2 + 0.05, yMid + 2.4, zMid, "left");
+      addWallTorch(width / 2 - 0.05, yMid + 2.4, zMid, "right");
+      addVaseWithRoses(-2.45, yStart, zStart - 0.4, 0.85);
+      addVaseWithRoses(2.45, yStart, zStart - 0.4, 0.85);
+    }
+
+    function addFramedPhoto({ index, x, y, z, side, width = 4.3, height = 3.25 }) {
+      const foto = CONFIG.fotos[index];
+      const group = new THREE.Group();
+
+      const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(width + 0.48, height + 0.48, 0.18), matGold);
+      group.add(frameOuter);
+      const frameInner = new THREE.Mesh(new THREE.BoxGeometry(width + 0.14, height + 0.14, 0.21), matWood);
+      group.add(frameInner);
+
+      const photoMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.34,
+        metalness: 0.04,
+        emissive: 0x241a10,
+        emissiveIntensity: 0.22
+      });
+      loadPhotoIntoMaterial(photoMat, foto, index);
+
+      const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), photoMat);
+      canvasMesh.position.z = 0.12;
+      group.add(canvasMesh);
+
+      const lampBar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 8), matGold);
+      lampBar.rotation.z = Math.PI / 2;
+      lampBar.position.set(0, height / 2 + 0.48, 0.48);
+      group.add(lampBar);
+
+      group.position.set(x, y + 2.65, z);
+      group.rotation.y = side === "left" ? Math.PI / 2 : -Math.PI / 2;
+      scene.add(group);
+
+      paintingObjects.push({ index, foto, x, y: y + 2.65, z, side });
+    }
+
+    function buildCastle() {
+      // --- JARDÍN NOCTURNO FRENTE AL CASTILLO ---
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(150, 100), new THREE.MeshStandardMaterial({ color: 0x0c1316, roughness: 0.96 }));
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.set(0, -0.62, 24);
+      scene.add(ground);
+
+      const path = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.08, 28), matStone);
+      path.position.set(0, -0.58, 19);
+      scene.add(path);
+
+      for (let i = 0; i < 3; i++) {
+        const st = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.22, 1.1), matStone);
+        st.position.set(0, -0.5 + i * 0.2, 7.0 - i * 1.0);
+        scene.add(st);
+      }
+
+      // Braseros con fuego y rosales blancos a los lados del camino
+      [-3.5, 3.5].forEach((bx) => {
+        addStoneBrazier(bx, -0.58, 11.5);
+        addStoneBrazier(bx, -0.58, 18.0);
+        addRoseBush(bx * 1.3, -0.58, 9.2, 1.1, false);
+        addRoseBush(bx * 1.35, -0.58, 14.8, 1.15, true);
+      });
+
+      // --- FACHADA MEDIEVAL CON 4 TORRES, ALMENAS Y ROSETÓN ---
+      const facadeL = new THREE.Mesh(new THREE.BoxGeometry(11, 13, 1.2), matStone);
+      facadeL.position.set(-7.8, 6.2, 4.1);
+      scene.add(facadeL);
+      const facadeR = new THREE.Mesh(new THREE.BoxGeometry(11, 13, 1.2), matStone);
+      facadeR.position.set(7.8, 6.2, 4.1);
+      scene.add(facadeR);
+      const facadeTop = new THREE.Mesh(new THREE.BoxGeometry(27, 6.5, 1.2), matStone);
+      facadeTop.position.set(0, 9.6, 4.1);
+      scene.add(facadeTop);
+
+      // Antorchas flanqueando la gran puerta del castillo
+      addWallTorch(-3.3, 3.4, 4.75, "front");
+      addWallTorch(3.3, 3.4, 4.75, "front");
+
+      // Rosetón de vitral iluminado sobre la puerta
+      const roseWin = new THREE.Mesh(new THREE.CircleGeometry(1.85, 24), matRoseWindow);
+      roseWin.position.set(0, 8.8, 4.75);
+      scene.add(roseWin);
+      const roseRing = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.14, 10, 28), matGold);
+      roseRing.position.set(0, 8.8, 4.76);
+      scene.add(roseRing);
+
+      // 4 Torres altas con techos cónicos oscuros y almenas
+      [[-13.5, 4.2, 19], [13.5, 4.2, 19], [-6.8, 3.2, 23], [6.8, 3.2, 23]].forEach(([tx, tz, th]) => {
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, th, 14), matStone);
+        tower.position.set(tx, th / 2 - 0.6, tz);
+        scene.add(tower);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(2.65, 5.4, 14), matVelvetBlue);
+        roof.position.set(tx, th + 2.1, tz);
+        scene.add(roof);
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 1.4, 6), matGold);
+        spire.position.set(tx, th + 5.2, tz);
+        scene.add(spire);
+        const twin = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 2.0), matFlameCore);
+        twin.position.set(tx, th * 0.55, tz + 2.25);
+        scene.add(twin);
+      });
+
+      for (let ax = -11; ax <= 11; ax += 2.2) {
+        const crenel = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.3), matStone);
+        crenel.position.set(ax, 13.4, 4.1);
+        scene.add(crenel);
+      }
+
+      // Puerta monumental medieval tallada
+      leftDoorPivot = new THREE.Group();
+      leftDoorPivot.position.set(-2.3, 0, 4.1);
+      const doorL = new THREE.Mesh(new THREE.BoxGeometry(2.3, 5.8, 0.28), matCarvedDoor);
+      doorL.position.set(1.15, 2.9, 0);
+      leftDoorPivot.add(doorL);
+      const knockerL = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 8, 14), matGold);
+      knockerL.position.set(1.9, 2.6, 0.16);
+      leftDoorPivot.add(knockerL);
+      scene.add(leftDoorPivot);
+
+      rightDoorPivot = new THREE.Group();
+      rightDoorPivot.position.set(2.3, 0, 4.1);
+      const doorR = new THREE.Mesh(new THREE.BoxGeometry(2.3, 5.8, 0.28), matCarvedDoor);
+      doorR.position.set(-1.15, 2.9, 0);
+      rightDoorPivot.add(doorR);
+      const knockerR = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 8, 14), matGold);
+      knockerR.position.set(-1.9, 2.6, 0.16);
+      rightDoorPivot.add(knockerR);
+      scene.add(rightDoorPivot);
+
+      // --- NIVEL 1: GRAN VESTÍBULO Y SALA DE LA CHIMENEA (MESES 1 Y 2) ---
+      buildRoom({ zStart: 4, zEnd: -14, y: 0, width: 18, height: 7.5, floorMat: matDarkMarble, wallMat: matWallDamask });
+      addCandleChandelier(0, 5.8, -5, 1.15);
+      addWallTorch(-8.9, 3.2, 1.5, "left");
+      addWallTorch(8.9, 3.2, 1.5, "right");
+      addWallTorch(-8.9, 3.2, -12.0, "left");
+      addWallTorch(8.9, 3.2, -12.0, "right");
+      addMoonWindowWithGodRay(8.8, 0, -2.0, "right");
+      addFramedPhoto({ index: 0, x: -8.85, y: 0, z: -2.0, side: "left" });
+      addFramedPhoto({ index: 1, x: 8.85, y: 0, z: -9.0, side: "right" });
+      addFireplace(-8.3, 0, -9.2, Math.PI / 2);
+      addSofaAndCoffeeTable(-5.6, 0, -9.2, Math.PI / 2);
+      addBookshelf(8.3, 0, -12.4, -Math.PI / 2);
+
+      buildStaircase({ zStart: -14, zEnd: -24, yStart: 0, yEnd: 4.5 });
+
+      // --- NIVEL 2: GALERÍA DE LA MÚSICA Y LOS VITRALES (MESES 3 Y 4) ---
+      buildRoom({ zStart: -24, zEnd: -44, y: 4.5, width: 14, height: 6.9, floorMat: matDarkMarble, wallMat: matWallWarm });
+      addCandleChandelier(0, 9.8, -34, 1.0);
+      addWallTorch(-6.9, 7.6, -26.5, "left");
+      addWallTorch(6.9, 7.6, -26.5, "right");
+      addWallTorch(-6.9, 7.6, -41.5, "left");
+      addWallTorch(6.9, 7.6, -41.5, "right");
+      addMoonWindowWithGodRay(6.8, 4.5, -30.0, "right");
+      addFramedPhoto({ index: 2, x: -6.85, y: 4.5, z: -30.0, side: "left", width: 4.1, height: 3.1 });
+      addFramedPhoto({ index: 3, x: 6.85, y: 4.5, z: -38.0, side: "right", width: 4.1, height: 3.1 });
+      addGrandPiano(-5.6, 4.5, -38.0, Math.PI / 2);
+
+      buildStaircase({ zStart: -44, zEnd: -54, yStart: 4.5, yEnd: 9.0 });
+
+      // --- NIVEL 3: BIBLIOTECA DE LOS RECUERDOS (MESES 5 Y 6) ---
+      buildRoom({ zStart: -54, zEnd: -74, y: 9.0, width: 18, height: 7.6, floorMat: matDarkMarble, wallMat: matWallDamask });
+      addCandleChandelier(0, 14.9, -64, 1.2);
+      addWallTorch(-8.9, 12.2, -56.5, "left");
+      addWallTorch(8.9, 12.2, -56.5, "right");
+      addWallTorch(-8.9, 12.2, -71.5, "left");
+      addWallTorch(8.9, 12.2, -71.5, "right");
+      addMoonWindowWithGodRay(8.8, 9.0, -60.0, "right");
+      addFramedPhoto({ index: 4, x: -8.85, y: 9.0, z: -60.0, side: "left", width: 4.4, height: 3.3 });
+      addFramedPhoto({ index: 5, x: 8.85, y: 9.0, z: -68.0, side: "right", width: 4.4, height: 3.3 });
+      addBookshelf(-8.4, 9.0, -68.0, Math.PI / 2);
+      addWritingDesk(-5.8, 9.0, -68.0, Math.PI / 2);
+      addBookshelf(8.4, 9.0, -56.8, -Math.PI / 2);
+
+      buildStaircase({ zStart: -74, zEnd: -84, yStart: 9.0, yEnd: 13.5 });
+
+      // --- NIVEL 4: EL DORMITORIO REAL DEL CASTILLO (MESES 7 Y 8) ---
+      buildRoom({ zStart: -84, zEnd: -104, y: 13.5, width: 18, height: 7.4, floorMat: matDarkMarble, wallMat: matWallWarm });
+      addCandleChandelier(0, 19.2, -94, 1.1);
+      addWallTorch(-8.9, 16.6, -86.5, "left");
+      addWallTorch(8.9, 16.6, -86.5, "right");
+      addWallTorch(-8.9, 16.6, -101.5, "left");
+      addWallTorch(8.9, 16.6, -101.5, "right");
+      addMoonWindowWithGodRay(8.8, 13.5, -90.0, "right");
+      addFramedPhoto({ index: 6, x: -8.85, y: 13.5, z: -90.0, side: "left", width: 4.3, height: 3.2 });
+      addFramedPhoto({ index: 7, x: 8.85, y: 13.5, z: -98.0, side: "right", width: 4.3, height: 3.2 });
+      addCanopyBed(-6.8, 13.5, -98.0, Math.PI / 2);
+      addVaseWithRoses(7.2, 13.5, -88.0, 1.0);
+
+      buildStaircase({ zStart: -104, zEnd: -112, yStart: 13.5, yEnd: 16.5, width: 7.0 });
+
+      // --- NIVEL 5: EL SALÓN DORADO DE LA PROMESA (MESES 9 Y 10) ---
+      buildRoom({ zStart: -112, zEnd: -134, y: 16.5, width: 22, height: 9.0, floorMat: matCreamMarble, wallMat: matWallDamask, openBack: true });
+      addCandleChandelier(0, 23.4, -123, 1.35);
+      addWallTorch(-10.9, 19.8, -114.5, "left");
+      addWallTorch(10.9, 19.8, -114.5, "right");
+      addWallTorch(-10.9, 19.8, -130.5, "left");
+      addWallTorch(10.9, 19.8, -130.5, "right");
+      addFramedPhoto({ index: 8, x: -10.85, y: 16.5, z: -118.5, side: "left", width: 4.8, height: 3.6 });
+      addFramedPhoto({ index: 9, x: 10.85, y: 16.5, z: -125.0, side: "right", width: 5.0, height: 3.75 });
+      [-7.5, 7.5].forEach((cx) => {
+        addColumn(cx, 16.5, -115, 9.0, matStone);
+        addColumn(cx, 16.5, -130, 9.0, matStone);
+      });
+
+      // Puertas altas hacia el Balcón de las Estrellas
+      balconyDoorL = new THREE.Group();
+      balconyDoorL.position.set(-2.4, 16.5, -134);
+      const bdl = new THREE.Mesh(new THREE.BoxGeometry(2.4, 6.2, 0.2), matGold);
+      bdl.position.set(1.2, 3.1, 0);
+      balconyDoorL.add(bdl);
+      scene.add(balconyDoorL);
+
+      balconyDoorR = new THREE.Group();
+      balconyDoorR.position.set(2.4, 16.5, -134);
+      const bdr = new THREE.Mesh(new THREE.BoxGeometry(2.4, 6.2, 0.2), matGold);
+      bdr.position.set(-1.2, 3.1, 0);
+      balconyDoorR.add(bdr);
+      scene.add(balconyDoorR);
+
+      // --- BALCÓN DE LAS ESTRELLAS ---
+      const balconyFloor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.4, 16), matCreamMarble);
+      balconyFloor.position.set(0, 16.3, -142.0);
+      scene.add(balconyFloor);
+
+      const balconyRail = new THREE.Mesh(new THREE.BoxGeometry(24, 1.05, 0.35), matStone);
+      balconyRail.position.set(0, 17.02, -149.8);
+      scene.add(balconyRail);
+
+      // Braseros con fuego en las esquinas del Balcón
+      addStoneBrazier(-6.5, 16.5, -148.0);
+      addStoneBrazier(6.5, 16.5, -148.0);
+      addStoneBrazier(-7.5, 16.5, -136.5);
+      addStoneBrazier(7.5, 16.5, -136.5);
+
+      // Luna llena gigante y silueta de montañas lejanas
+      const moon = new THREE.Mesh(new THREE.SphereGeometry(7.2, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfff5dc }));
+      moon.position.set(0, 32, -205);
+      scene.add(moon);
+
+      // Farolillos flotantes elevándose en la noche
+      for (let i = 0; i < 22; i++) {
+        const lg = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.20, 0.52, 10),
+          new THREE.MeshBasicMaterial({ color: 0xffcf82, transparent: true, opacity: 0.85 })
+        );
+        lg.add(body);
+        lg.position.set((Math.random() - 0.5) * 38, 16 + Math.random() * 18, -152 - Math.random() * 32);
+        lg.userData = { speed: 0.35 + Math.random() * 0.45, sway: Math.random() * 6.28 };
+        scene.add(lg);
+        floatingLanterns.push(lg);
+      }
+    }
+
+    buildCastle();
+
+    /*************************************************************************
+     *  PARTÍCULAS MÁGICAS (ESTRELLAS + LUCIÉRNAGAS + PÉTALOS BLANCOS)
+     *************************************************************************/
+    const starCount = 520;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 180;
+      starPos[i * 3 + 1] = 24 + Math.random() * 65;
+      starPos[i * 3 + 2] = -120 - Math.random() * 110;
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff6e0, size: 0.32, transparent: true, opacity: 0.85 })));
+
+    const fireflyCount = 380;
+    const ffGeo = new THREE.BufferGeometry();
+    const ffPos = new Float32Array(fireflyCount * 3);
+    for (let i = 0; i < fireflyCount; i++) {
+      ffPos[i * 3] = (Math.random() - 0.5) * 44;
+      ffPos[i * 3 + 1] = Math.random() * 28 + 0.5;
+      ffPos[i * 3 + 2] = 26 - Math.random() * 186;
+    }
+    ffGeo.setAttribute("position", new THREE.BufferAttribute(ffPos, 3));
+    scene.add(new THREE.Points(ffGeo, new THREE.PointsMaterial({ color: 0xffe296, size: 0.16, transparent: true, opacity: 0.78 })));
+
+    const petalCount = 150;
+    const petalGeo = new THREE.BufferGeometry();
+    const petalPos = new Float32Array(petalCount * 3);
+    for (let i = 0; i < petalCount; i++) {
+      petalPos[i * 3] = (Math.random() - 0.5) * 26;
+      petalPos[i * 3 + 1] = Math.random() * 26 + 2;
+      petalPos[i * 3 + 2] = 16 - Math.random() * 172;
+    }
+    petalGeo.setAttribute("position", new THREE.BufferAttribute(petalPos, 3));
+    scene.add(new THREE.Points(petalGeo, new THREE.PointsMaterial({ color: 0xfff0f5, size: 0.14, transparent: true, opacity: 0.72 })));
+
+    /*************************************************************************
+     *  SISTEMA 3D DE FUEGOS ARTIFICIALES (COHETES + CORAZONES EN EL CIELO)
+     *************************************************************************/
+    function launchFirework(isHeart = false) {
+      const startX = (Math.random() - 0.5) * 24;
+      const startZ = -158 - Math.random() * 18;
+      const targetY = 26 + Math.random() * 11;
+
+      const palette = [0xffd875, 0xffa6c9, 0xfff8e8, 0xffb347, 0xf7d08a];
+      const color = isHeart ? 0xff7aa8 : palette[Math.floor(Math.random() * palette.length)];
+
+      const rocketMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfff2cc })
+      );
+      rocketMesh.position.set(startX, 16.5, startZ);
+      scene.add(rocketMesh);
+
+      fireworksRockets.push({
+        mesh: rocketMesh,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: 13 + Math.random() * 4,
+        targetY,
+        color,
+        isHeart
+      });
+    }
+
+    function createFireworkBurst(origin, colorHex, isHeart) {
+      const count = isHeart ? 96 : 84;
+      const positions = new Float32Array(count * 3);
+      const velocities = [];
+
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = origin.x;
+        positions[i * 3 + 1] = origin.y;
+        positions[i * 3 + 2] = origin.z;
+
+        if (isHeart) {
+          const t = (i / count) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          const scale = 0.42 + Math.random() * 0.08;
+          velocities.push(new THREE.Vector3(hx * scale, hy * scale, (Math.random() - 0.5) * 1.2));
+        } else {
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const speed = 4.2 + Math.random() * 5.2;
+          velocities.push(new THREE.Vector3(
+            Math.sin(phi) * Math.cos(theta) * speed,
+            Math.cos(phi) * speed,
+            Math.sin(phi) * Math.sin(theta) * speed
+          ));
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.PointsMaterial({
+        color: colorHex,
+        size: isHeart ? 0.52 : 0.46,
+        transparent: true,
+        opacity: 1,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+
+      fireworksBursts.push({ points, geo, mat, velocities, age: 0, maxAge: 2.8 });
+      fireworkFlashLight.color.setHex(colorHex);
+      fireworkFlashLight.intensity = 2.6;
+      audioManager.playFireworkPop();
+    }
+
+    function updateFireworks(dt) {
+      for (let i = fireworksRockets.length - 1; i >= 0; i--) {
+        const r = fireworksRockets[i];
+        r.mesh.position.x += r.vx * dt;
+        r.mesh.position.y += r.vy * dt;
+        if (r.mesh.position.y >= r.targetY) {
+          createFireworkBurst(r.mesh.position.clone(), r.color, r.isHeart);
+          scene.remove(r.mesh);
+          fireworksRockets.splice(i, 1);
+        }
+      }
+
+      for (let i = fireworksBursts.length - 1; i >= 0; i--) {
+        const b = fireworksBursts[i];
+        b.age += dt;
+        const arr = b.geo.attributes.position.array;
+        for (let j = 0; j < b.velocities.length; j++) {
+          b.velocities[j].y -= 2.8 * dt;
+          b.velocities[j].multiplyScalar(0.985);
+          arr[j * 3] += b.velocities[j].x * dt;
+          arr[j * 3 + 1] += b.velocities[j].y * dt;
+          arr[j * 3 + 2] += b.velocities[j].z * dt;
+        }
+        b.geo.attributes.position.needsUpdate = true;
+        b.mat.opacity = Math.max(0, 1 - b.age / b.maxAge);
+
+        if (b.age >= b.maxAge) {
+          scene.remove(b.points);
+          b.geo.dispose();
+          b.mat.dispose();
+          fireworksBursts.splice(i, 1);
+        }
+      }
+
+      fireworkFlashLight.intensity = Math.max(0, fireworkFlashLight.intensity - dt * 4.5);
+    }
+
+    /*************************************************************************
+     *  PERSONAJES 3D: ALINA (VESTIDO BLANCO FLORAL) Y ENRIQUE (SMOKING)
+     *************************************************************************/
+    let alinaGroup, alinaSkirt, alinaHairBack, alinaLeftArm, alinaRightArm;
+    let enriqueGroup, enriqueLeftArm, enriqueRightArm, enriqueEnvelope;
+    let danceCouplePivot = new THREE.Group();
+    scene.add(danceCouplePivot);
+
+    function createMiniFlower3D(petalColor = 0xffffff, scale = 1) {
+      const f = new THREE.Group();
+      const pMat = new THREE.MeshStandardMaterial({ color: petalColor, roughness: 0.35 });
+      const cMat = new THREE.MeshStandardMaterial({ color: 0xf4cf76, roughness: 0.25, emissive: 0x7a5510, emissiveIntensity: 0.35 });
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const petal = new THREE.Mesh(new THREE.SphereGeometry(0.022 * scale, 6, 6), pMat);
+        petal.scale.set(1.2, 0.5, 1.2);
+        petal.position.set(Math.cos(a) * 0.024 * scale, 0, Math.sin(a) * 0.024 * scale);
+        f.add(petal);
+      }
+      const center = new THREE.Mesh(new THREE.SphereGeometry(0.015 * scale, 6, 6), cMat);
+      center.position.y = 0.008 * scale;
+      f.add(center);
+      return f;
+    }
+
+    function createNameplateSprite(name) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 80;
+      const ctx = c.getContext("2d");
+      ctx.font = "italic 600 42px 'Cormorant Garamond', Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.shadowColor = "rgba(235, 208, 148, 0.95)";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = "#fff9eb";
+      ctx.fillText(name, 128, 52);
+      const tex = new THREE.CanvasTexture(c);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sp.scale.set(1.25, 0.40, 1);
+      return sp;
+    }
+
+    function buildAlina() {
+      alinaGroup = new THREE.Group();
+      // Vestido blanco con encaje floral y sutil brillo perlado para resaltar contra el castillo oscuro
+      const matDressLace = new THREE.MeshStandardMaterial({
+        map: createLaceDressTexture(), color: 0xffffff, roughness: 0.28, emissive: 0x2e2a26, emissiveIntensity: 0.22
+      });
+      const matDressPure = new THREE.MeshStandardMaterial({
+        color: 0xffffff, roughness: 0.26, emissive: 0x2a2622, emissiveIntensity: 0.20
+      });
+      const matRibbon = new THREE.MeshStandardMaterial({ color: 0xe9cc8c, roughness: 0.28, metalness: 0.45 });
+      const matSkin = new THREE.MeshStandardMaterial({ color: 0xf7d8c4, roughness: 0.50 });
+      const matHair = new THREE.MeshStandardMaterial({ color: 0x111015, roughness: 0.38 });
+
+      alinaSkirt = new THREE.Group();
+      const skirtInner = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.49, 1.03, 22), matDressLace);
+      skirtInner.position.y = 0.515;
+      alinaSkirt.add(skirtInner);
+      const skirtOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.55, 0.96, 22), matDressLace);
+      skirtOuter.position.y = 0.48;
+      alinaSkirt.add(skirtOuter);
+
+      for (let i = 0; i < 16; i++) {
+        const t = i / 15;
+        const yPos = 0.96 - t * 0.78;
+        const radius = 0.18 + t * 0.34;
+        const angle = t * Math.PI * 2.2;
+        const flower = createMiniFlower3D(i % 3 === 0 ? 0xffd6e4 : 0xffffff, 1.05);
+        flower.position.set(Math.cos(angle) * radius, yPos, Math.sin(angle) * radius);
+        flower.lookAt(Math.cos(angle) * (radius + 1), yPos + 0.15, Math.sin(angle) * (radius + 1));
+        flower.rotateX(Math.PI / 2);
+        alinaSkirt.add(flower);
+      }
+      alinaGroup.add(alinaSkirt);
+
+      const belt = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 8, 22), matRibbon);
+      belt.rotation.x = Math.PI / 2;
+      belt.position.y = 1.02;
+      alinaGroup.add(belt);
+
+      const bowL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 7), matRibbon);
+      bowL.scale.set(1.5, 0.7, 0.5);
+      bowL.position.set(-0.06, 1.01, -0.17);
+      alinaGroup.add(bowL);
+      const bowR = bowL.clone(); bowR.position.x = 0.06; alinaGroup.add(bowR);
+
+      const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.145, 0.35, 16), matDressPure);
+      bodice.position.y = 1.19;
+      alinaGroup.add(bodice);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.12, 10), matSkin);
+      neck.position.y = 1.40;
+      alinaGroup.add(neck);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.162, 18, 18), matSkin);
+      head.position.y = 1.56;
+      alinaGroup.add(head);
+
+      const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.174, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.64), matHair);
+      hairCrown.position.y = 1.57;
+      alinaGroup.add(hairCrown);
+
+      alinaHairBack = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.22, 0.72, 12), matHair);
+      alinaHairBack.position.set(0, 1.23, -0.09);
+      alinaGroup.add(alinaHairBack);
+
+      for (let i = -2; i <= 2; i++) {
+        const ang = i * 0.36;
+        const hf = createMiniFlower3D(i % 2 === 0 ? 0xffffff : 0xffdce8, 0.72);
+        hf.position.set(Math.sin(ang) * 0.175, 1.65, Math.cos(ang) * 0.11);
+        hf.lookAt(Math.sin(ang) * 2, 2.2, Math.cos(ang) * 2);
+        hf.rotateX(Math.PI / 2);
+        alinaGroup.add(hf);
+      }
+
+      alinaLeftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.030, 0.42, 8), matSkin);
+      alinaLeftArm.position.set(-0.21, 1.12, 0);
+      alinaLeftArm.rotation.z = 0.15;
+      alinaGroup.add(alinaLeftArm);
+
+      alinaRightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.030, 0.42, 8), matSkin);
+      alinaRightArm.position.set(0.21, 1.12, 0);
+      alinaRightArm.rotation.z = -0.15;
+      alinaGroup.add(alinaRightArm);
+
+      const nameplate = createNameplateSprite(CONFIG.nombreElla);
+      nameplate.position.y = 2.02;
+      alinaGroup.add(nameplate);
+
+      alinaGroup.position.set(0, getFloorY(19.0), 19.0);
+      alinaGroup.rotation.y = Math.PI;
+      scene.add(alinaGroup);
+    }
+
+    function buildEnrique() {
+      enriqueGroup = new THREE.Group();
+      const matTux = new THREE.MeshStandardMaterial({ color: 0x121218, roughness: 0.42, metalness: 0.15 });
+      const matSatin = new THREE.MeshStandardMaterial({ color: 0x20202a, roughness: 0.20, metalness: 0.35 });
+      const matShirt = new THREE.MeshStandardMaterial({ color: 0xfbf9f5, roughness: 0.45 });
+      const matSkin = new THREE.MeshStandardMaterial({ color: 0xf2ccb4, roughness: 0.52 });
+      const matHair = new THREE.MeshStandardMaterial({ color: 0x100f14, roughness: 0.42 });
+
+      [-0.10, 0.10].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.88, 10), matTux);
+        leg.position.set(lx, 0.44, 0);
+        enriqueGroup.add(leg);
+      });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.58, 14), matTux);
+      torso.position.y = 1.15;
+      enriqueGroup.add(torso);
+
+      const shirtV = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.06), matShirt);
+      shirtV.position.set(0, 1.24, 0.18);
+      enriqueGroup.add(shirtV);
+
+      const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.04), matSatin);
+      lapelL.position.set(-0.09, 1.22, 0.19);
+      lapelL.rotation.z = -0.18;
+      enriqueGroup.add(lapelL);
+      const lapelR = lapelL.clone();
+      lapelR.position.x = 0.09; lapelR.rotation.z = 0.18;
+      enriqueGroup.add(lapelR);
+
+      const bowTie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.04), matSatin);
+      bowTie.position.set(0, 1.38, 0.21);
+      enriqueGroup.add(bowTie);
+
+      const boutonniere = createMiniFlower3D(0xffe082, 0.85);
+      boutonniere.position.set(0.11, 1.28, 0.22);
+      boutonniere.rotation.x = Math.PI / 2;
+      enriqueGroup.add(boutonniere);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.168, 18, 18), matSkin);
+      head.position.y = 1.62;
+      enriqueGroup.add(head);
+
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.178, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), matHair);
+      hair.position.y = 1.64;
+      enriqueGroup.add(hair);
+
+      enriqueLeftArm = new THREE.Group();
+      enriqueLeftArm.position.set(-0.25, 1.32, 0);
+      const lArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.48, 8), matTux);
+      lArmMesh.position.y = -0.22;
+      enriqueLeftArm.add(lArmMesh);
+      enriqueGroup.add(enriqueLeftArm);
+
+      enriqueRightArm = new THREE.Group();
+      enriqueRightArm.position.set(0.25, 1.32, 0);
+      const rArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.48, 8), matTux);
+      rArmMesh.position.y = -0.22;
+      enriqueRightArm.add(rArmMesh);
+
+      enriqueEnvelope = new THREE.Group();
+      enriqueEnvelope.add(new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.25, 0.04), matGoldGlow));
+      const heartSeal = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), new THREE.MeshStandardMaterial({ color: 0xd43b4e, emissive: 0x6b1520 }));
+      heartSeal.position.set(0, 0, 0.03);
+      enriqueEnvelope.add(heartSeal);
+      enriqueEnvelope.position.set(0, -0.48, 0.12);
+      enriqueRightArm.add(enriqueEnvelope);
+      enriqueGroup.add(enriqueRightArm);
+
+      const nameplate = createNameplateSprite(CONFIG.nombreEl);
+      nameplate.position.y = 2.10;
+      enriqueGroup.add(nameplate);
+
+      enriqueGroup.position.set(0, 16.5, -143.6);
+      enriqueGroup.rotation.y = 0;
+      scene.add(enriqueGroup);
+    }
+
+    buildAlina();
+    buildEnrique();
+
+    /*************************************************************************
+     *  GUION CINEMATOGRÁFICO AUTOMÁTICO
+     *************************************************************************/
+    const WAYPOINTS = [
+      { type: "walk", x: 0, z: 12.0 },
+      { type: "walk", x: 0, z: 6.0 },
+      { type: "walk", x: 0, z: 1.5 },
+      { type: "photo", index: 0, x: -2.4, z: -2.0 },
+      { type: "photo", index: 1, x: 2.4, z: -9.0 },
+      { type: "walk", x: 0, z: -13.5 },
+      { type: "walk", x: 0, z: -24.5 },
+      { type: "photo", index: 2, x: -1.6, z: -30.0 },
+      { type: "photo", index: 3, x: 1.6, z: -38.0 },
+      { type: "walk", x: 0, z: -43.5 },
+      { type: "walk", x: 0, z: -54.5 },
+      { type: "photo", index: 4, x: -2.6, z: -60.0 },
+      { type: "photo", index: 5, x: 2.6, z: -68.0 },
+      { type: "walk", x: 0, z: -73.5 },
+      { type: "walk", x: 0, z: -84.5 },
+      { type: "photo", index: 6, x: -2.4, z: -90.0 },
+      { type: "photo", index: 7, x: 2.4, z: -98.0 },
+      { type: "walk", x: 0, z: -103.5 },
+      { type: "walk", x: 0, z: -112.5 },
+      { type: "photo", index: 8, x: -4.0, z: -118.5 },
+      { type: "photo", index: 9, x: 4.0, z: -125.0 },
+      { type: "walk", x: 0, z: -131.5 },
+      { type: "enrique_meet", x: 0, z: -140.8 }
+    ];
+
+    // Estados: INTRO | OPENING | AUTO_WALK | AUTO_PHOTO | ENRIQUE_MEET | LETTER | DANCE_45 | FIREWORKS | PHOTO_VIEWER
+    let appState = "INTRO";
+    let wpIndex = 0;
+    let isPaused = false;
+    let photoElapsed = 0;
+    let doorProgress = 0;
+    let balconyDoorProgress = 0;
+    let enriqueStepProgress = 0;
+    let danceElapsed = 0;
+    let fireworksElapsed = 0;
+    let nextFireworkTime = 0;
+    let viewedCount = 0;
+    let viewerIndex = 0;
+
+    let currentCamLook = new THREE.Vector3(0, 4.2, 4.0);
+    let desiredCamPos = new THREE.Vector3(0, 3.5, 24.5);
+    let desiredCamLook = new THREE.Vector3(0, 4.2, 4.0);
+
+    // Referencias DOM
+    const startOverlay = document.getElementById("start-overlay");
+    const hudTop = document.getElementById("hud-top");
+    const hudLevelName = document.getElementById("hud-level-name");
+    const hudStars = document.getElementById("hud-stars");
+    const hudProgressText = document.getElementById("hud-progress-text");
+    const photoCaption = document.getElementById("photo-caption");
+    const captionMonth = document.getElementById("caption-month");
+    const captionTitle = document.getElementById("caption-title");
+    const captionMessage = document.getElementById("caption-message");
+    const captionProgressBar = document.getElementById("caption-progress-bar");
+    const captionProgressWrap = document.getElementById("caption-progress-wrap");
+    const receiveLetterWrap = document.getElementById("receive-letter-wrap");
+    const danceSubtitleWrap = document.getElementById("dance-subtitle-wrap");
+    const danceSubtitleText = document.getElementById("dance-subtitle-text");
+    const danceProgressBar = document.getElementById("dance-progress-bar");
+    const fireworksBanner = document.getElementById("fireworks-banner");
+    const letterModal = document.getElementById("letter-modal");
+    const promisesModal = document.getElementById("promises-modal");
+    const finalBar = document.getElementById("final-bar");
+    const photoViewerBar = document.getElementById("photo-viewer-bar");
+
+    // Poblar textos desde CONFIG
+    document.getElementById("cover-title").textContent = CONFIG.tituloPortada;
+    document.getElementById("cover-subtitle").textContent = CONFIG.subtituloPortada;
+    document.getElementById("letter-title").textContent = CONFIG.carta.titulo;
+
+    const letterBody = document.getElementById("letter-body");
+    CONFIG.carta.parrafos.forEach((p) => {
+      const el = document.createElement("p");
+      el.textContent = p;
+      letterBody.appendChild(el);
+    });
+    const signEl = document.createElement("p");
+    signEl.className = "font-serif-romantic italic text-xl text-[#f5e1b3] pt-2 text-right";
+    signEl.textContent = CONFIG.carta.firma;
+    letterBody.appendChild(signEl);
+
+    const promisesList = document.getElementById("promises-list");
+    CONFIG.promesas.forEach((pr, idx) => {
+      const card = document.createElement("div");
+      card.className = "glass-panel rounded-2xl p-3.5 text-left border border-[#ebd094]/30";
+      card.innerHTML = `
+        <p class="text-[10px] uppercase tracking-[0.22em] text-[#ebd094]">✦ Estrella ${idx + 1}</p>
+        <h3 class="font-serif-romantic text-xl font-semibold text-[#fffaf0] mt-0.5">${pr.titulo}</h3>
+        <p class="text-xs sm:text-sm text-[#f3ebdc]/90 mt-1 leading-relaxed">${pr.texto}</p>
+      `;
+      promisesList.appendChild(card);
+    });
+
+    function spawnGoldenSparks() {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (let i = 0; i < 32; i++) {
+        const sp = document.createElement("div");
+        sp.className = "gold-spark";
+        sp.style.left = `${cx}px`;
+        sp.style.top = `${cy}px`;
+        const angle = (i / 32) * Math.PI * 2 + Math.random() * 0.25;
+        const dist = 70 + Math.random() * 140;
+        sp.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 1300);
+      }
+    }
+
+    function updateProgressHUD(count) {
+      viewedCount = Math.max(viewedCount, count);
+      hudStars.textContent = "★".repeat(viewedCount) + "☆".repeat(10 - viewedCount);
+      hudProgressText.textContent = `${viewedCount} / 10`;
+    }
+
+    function showCaption(foto, autoProgress = true) {
+      captionMonth.textContent = foto.mes;
+      captionTitle.textContent = foto.titulo;
+      captionMessage.textContent = foto.dedicatoria;
+      hudLevelName.textContent = foto.nombreNivel;
+      updateProgressHUD(CONFIG.fotos.indexOf(foto) + 1);
+
+      captionProgressWrap.style.display = autoProgress ? "block" : "none";
+      captionProgressBar.style.width = "0%";
+      photoCaption.classList.remove("caption-exit");
+      photoCaption.classList.add("caption-enter");
+    }
+
+    function hideCaption() {
+      photoCaption.classList.remove("caption-enter");
+      photoCaption.classList.add("caption-exit");
+    }
+
+    function attachCharactersToScene() {
+      if (alinaGroup.parent !== scene) scene.add(alinaGroup);
+      if (enriqueGroup.parent !== scene) scene.add(enriqueGroup);
+    }
+
+    function startStory() {
+      audioManager.unlockAndStart();
+      audioManager.resetToCastleMusic();
+      attachCharactersToScene();
+
+      startOverlay.classList.add("hidden-soft");
+      hudTop.classList.remove("hidden-soft");
+      finalBar.classList.add("hidden-soft");
+      photoViewerBar.classList.add("hidden-soft");
+      fireworksBanner.classList.add("hidden-soft");
+      receiveLetterWrap.classList.remove("caption-enter");
+      receiveLetterWrap.classList.add("caption-exit");
+      danceSubtitleWrap.classList.remove("caption-enter");
+      danceSubtitleWrap.classList.add("caption-exit");
+      hideCaption();
+
+      wpIndex = 0;
+      doorProgress = 0;
+      balconyDoorProgress = 0;
+      enriqueStepProgress = 0;
+      isPaused = false;
+      document.getElementById("icon-pause").textContent = "⏸";
+
+      alinaGroup.position.set(0, getFloorY(19.0), 19.0);
+      alinaGroup.rotation.set(0, Math.PI, 0);
+      enriqueGroup.position.set(0, 16.5, -143.6);
+      enriqueGroup.rotation.set(0, 0, 0);
+      enriqueRightArm.rotation.set(0, 0, 0);
+      enriqueLeftArm.rotation.set(0, 0, 0);
+      enriqueEnvelope.visible = true;
+      appState = "OPENING";
+    }
+
+    function jumpToBalcony() {
+      audioManager.unlockAndStart();
+      attachCharactersToScene();
+      startOverlay.classList.add("hidden-soft");
+      hudTop.classList.remove("hidden-soft");
+      finalBar.classList.add("hidden-soft");
+      photoViewerBar.classList.add("hidden-soft");
+      fireworksBanner.classList.add("hidden-soft");
+      danceSubtitleWrap.classList.remove("caption-enter");
+      danceSubtitleWrap.classList.add("caption-exit");
+      hideCaption();
+
+      updateProgressHUD(10);
+      balconyDoorProgress = 1;
+      balconyDoorL.rotation.y = -1.45;
+      balconyDoorR.rotation.y = 1.45;
+
+      alinaGroup.position.set(0, 16.5, -140.8);
+      alinaGroup.rotation.set(0, Math.PI, 0);
+      enriqueGroup.position.set(0, 16.5, -143.6);
+      enriqueGroup.rotation.set(0, 0, 0);
+      enriqueEnvelope.visible = true;
+      enriqueStepProgress = 0;
+
+      hudLevelName.textContent = "El Balcón de las Estrellas";
+      receiveLetterWrap.classList.remove("caption-exit");
+      receiveLetterWrap.classList.add("caption-enter");
+      appState = "ENRIQUE_MEET";
+    }
+
+    function start45SecondDance() {
+      spawnGoldenSparks();
+      letterModal.classList.add("hidden-soft");
+      finalBar.classList.add("hidden-soft");
+      photoViewerBar.classList.add("hidden-soft");
+      fireworksBanner.classList.add("hidden-soft");
+      receiveLetterWrap.classList.remove("caption-enter");
+      receiveLetterWrap.classList.add("caption-exit");
+      hideCaption();
+
+      // Inicia "Que te quiero — Rabito" justo al guardar la carta en el corazón
+      audioManager.startDanceMusic();
+
+      // Configurar pareja en abrazo de vals en el centro del Balcón
+      enriqueEnvelope.visible = false;
+      danceCouplePivot.position.set(0, 16.5, -142.2);
+      danceCouplePivot.rotation.set(0, 0, 0);
+
+      danceCouplePivot.add(enriqueGroup);
+      danceCouplePivot.add(alinaGroup);
+
+      enriqueGroup.position.set(0, 0, -0.34);
+      enriqueGroup.rotation.set(0, 0, 0);
+      enriqueLeftArm.rotation.set(-0.95, 0, -0.22);
+      enriqueRightArm.rotation.set(-0.95, 0, 0.22);
+
+      alinaGroup.position.set(0, 0, 0.34);
+      alinaGroup.rotation.set(0, Math.PI, 0);
+      alinaLeftArm.rotation.set(-0.85, 0, 0.15);
+      alinaRightArm.rotation.set(-0.85, 0, -0.15);
+
+      danceElapsed = 0;
+      hudLevelName.textContent = "Nuestro Baile Bajo las Estrellas";
+      danceSubtitleWrap.classList.remove("caption-exit");
+      danceSubtitleWrap.classList.add("caption-enter");
+      appState = "DANCE_45";
+    }
+
+    function enterFireworksFinale() {
+      danceSubtitleWrap.classList.remove("caption-enter");
+      danceSubtitleWrap.classList.add("caption-exit");
+
+      // Pareja se detiene lado a lado mirando al cielo estrellado
+      attachCharactersToScene();
+      enriqueGroup.position.set(-0.42, 16.5, -144.2);
+      enriqueGroup.rotation.set(0, Math.PI, 0);
+      enriqueLeftArm.rotation.set(0, 0, 0);
+      enriqueRightArm.rotation.set(0, 0, -0.18);
+
+      alinaGroup.position.set(0.42, 16.5, -144.2);
+      alinaGroup.rotation.set(0, Math.PI, 0);
+      alinaLeftArm.rotation.set(0, 0, 0.18);
+      alinaRightArm.rotation.set(0, 0, 0);
+
+      fireworksElapsed = 0;
+      nextFireworkTime = 0.2;
+      hudLevelName.textContent = "Felices 10 Meses, Alina";
+      fireworksBanner.classList.remove("hidden-soft");
+      appState = "FIREWORKS";
+
+      // Lanzar ráfaga inicial de cohetes (incluyendo un corazón)
+      launchFirework(false);
+      setTimeout(() => launchFirework(true), 650);
+      setTimeout(() => launchFirework(false), 1200);
+    }
+
+    function openPhotoViewer(idx) {
+      viewerIndex = ((idx % 10) + 10) % 10;
+      appState = "PHOTO_VIEWER";
+      finalBar.classList.add("hidden-soft");
+      fireworksBanner.classList.add("hidden-soft");
+      photoViewerBar.classList.remove("hidden-soft");
+
+      const pObj = paintingObjects[viewerIndex];
+      const standX = pObj.side === "left" ? pObj.x + 5.2 : pObj.x - 5.2;
+      attachCharactersToScene();
+      alinaGroup.position.set(standX, getFloorY(pObj.z), pObj.z);
+      alinaGroup.rotation.set(0, pObj.side === "left" ? -Math.PI / 2 : Math.PI / 2, 0);
+      showCaption(pObj.foto, false);
+    }
+
+    // Eventos UI
+    document.getElementById("btn-enter").addEventListener("click", startStory);
+    document.getElementById("btn-replay").addEventListener("click", startStory);
+    document.getElementById("btn-skip-dance").addEventListener("click", jumpToBalcony);
+    document.getElementById("btn-dance-again").addEventListener("click", start45SecondDance);
+
+    document.getElementById("btn-mute").addEventListener("click", () => {
+      const m = audioManager.toggleMute();
+      document.getElementById("icon-mute").textContent = m ? "🔇" : "♪";
+    });
+
+    document.getElementById("btn-pause").addEventListener("click", () => {
+      if (appState !== "AUTO_WALK" && appState !== "AUTO_PHOTO") return;
+      isPaused = !isPaused;
+      document.getElementById("icon-pause").textContent = isPaused ? "▶" : "⏸";
+    });
+
+    document.getElementById("btn-receive-letter").addEventListener("click", () => {
+      receiveLetterWrap.classList.remove("caption-enter");
+      receiveLetterWrap.classList.add("caption-exit");
+      letterModal.classList.remove("hidden-soft");
+      appState = "LETTER";
+    });
+
+    document.getElementById("btn-close-letter").addEventListener("click", start45SecondDance);
+
+    document.getElementById("btn-open-promises").addEventListener("click", () => {
+      promisesModal.classList.remove("hidden-soft");
+    });
+    document.getElementById("btn-close-promises").addEventListener("click", () => {
+      promisesModal.classList.add("hidden-soft");
+    });
+
+    document.getElementById("btn-view-photos").addEventListener("click", () => openPhotoViewer(0));
+    document.getElementById("btn-viewer-prev").addEventListener("click", () => openPhotoViewer(viewerIndex - 1));
+    document.getElementById("btn-viewer-next").addEventListener("click", () => openPhotoViewer(viewerIndex + 1));
+    document.getElementById("btn-viewer-back").addEventListener("click", () => {
+      hideCaption();
+      photoViewerBar.classList.add("hidden-soft");
+      enterFireworksFinale();
+      finalBar.classList.remove("hidden-soft");
+    });
+
+    /*************************************************************************
+     *  ACTUALIZACIÓN DINÁMICA DE LUCES DE ANTORCHAS Y LUZ DE ALINA
+     *************************************************************************/
+    const tmpWorldAlina = new THREE.Vector3();
+
+    function updateDynamicLighting(elapsed) {
+      alinaGroup.getWorldPosition(tmpWorldAlina);
+
+      // Luz perla suave siguiendo a Alina para que su vestido blanco floral luzca hermoso en la penumbra
+      alinaFollowLight.position.set(tmpWorldAlina.x, tmpWorldAlina.y + 1.85, tmpWorldAlina.z + 1.15);
+
+      // Encontrar las 2 antorchas más cercanas a Alina y asignarles el par de luces cálidas parpadeantes
+      let best1 = null, best2 = null;
+      let d1 = Infinity, d2 = Infinity;
+      for (let i = 0; i < torchPositions.length; i++) {
+        const d = torchPositions[i].distanceToSquared(tmpWorldAlina);
+        if (d < d1) {
+          d2 = d1; best2 = best1;
+          d1 = d; best1 = torchPositions[i];
+        } else if (d < d2) {
+          d2 = d; best2 = torchPositions[i];
+        }
+      }
+      if (best1) {
+        torchLightA.position.lerp(best1, 0.12);
+        torchLightA.intensity = 1.50 + Math.sin(elapsed * 11.5) * 0.22;
+      }
+      if (best2) {
+        torchLightB.position.lerp(best2, 0.12);
+        torchLightB.intensity = 1.40 + Math.cos(elapsed * 9.8) * 0.20;
+      }
+    }
+
+    /*************************************************************************
+     *  BUCLE DE ANIMACIÓN PRINCIPAL
+     *************************************************************************/
+    const clock = new THREE.Clock();
+
+    function animateAlinaWalk(t, walking) {
+      if (walking) {
+        alinaSkirt.rotation.z = Math.sin(t * 7.2) * 0.05;
+        alinaHairBack.rotation.x = 0.08 + Math.sin(t * 7.2) * 0.06;
+        alinaLeftArm.rotation.x = Math.sin(t * 7.2) * 0.24;
+        alinaRightArm.rotation.x = -Math.sin(t * 7.2) * 0.24;
+      } else {
+        alinaSkirt.rotation.z *= 0.9;
+        alinaHairBack.rotation.x = 0.03 + Math.sin(t * 1.8) * 0.02;
+        alinaLeftArm.rotation.x *= 0.9;
+        alinaRightArm.rotation.x *= 0.9;
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Parpadeo de antorchas, halos y chimenea
+      for (const fl of torchFlames) {
+        const s = 0.9 + Math.sin(elapsed * 12 + fl.userData.phase) * 0.14;
+        fl.scale.set(0.95 + Math.cos(elapsed * 10 + fl.userData.phase) * 0.08, s, 0.95);
+      }
+      for (const hl of torchHalos) {
+        const sc = 1.7 + Math.sin(elapsed * 9 + hl.userData.phase) * 0.22;
+        hl.scale.set(sc, sc, 1);
+      }
+      for (const ff of fireFlames) {
+        ff.scale.set(1, 0.85 + Math.sin(elapsed * 12 + ff.userData.phase) * 0.22, 1);
+      }
+
+      // Pétalos cayendo suavemente
+      const pArr = petalGeo.attributes.position.array;
+      for (let i = 0; i < petalCount; i++) {
+        pArr[i * 3 + 1] -= dt * 0.42;
+        pArr[i * 3] += Math.sin(elapsed + i) * dt * 0.18;
+        if (pArr[i * 3 + 1] < 0) pArr[i * 3 + 1] = 26;
+      }
+      petalGeo.attributes.position.needsUpdate = true;
+
+      // Farolillos flotantes
+      for (const ln of floatingLanterns) {
+        ln.position.y += ln.userData.speed * dt;
+        ln.position.x += Math.sin(elapsed * 0.7 + ln.userData.sway) * dt * 0.25;
+        if (ln.position.y > 40) ln.position.y = 16;
+      }
+
+      updateDynamicLighting(elapsed);
+      updateFireworks(dt);
+
+      if (appState === "INTRO") {
+        camera.position.set(Math.sin(elapsed * 0.18) * 2.0, 3.3 + Math.sin(elapsed * 0.35) * 0.18, 24.5);
+        camera.lookAt(0, 5.2, 4.0);
+        animateAlinaWalk(elapsed, false);
+      }
+      else if (appState === "OPENING") {
+        doorProgress = Math.min(1, doorProgress + dt * 0.60);
+        const ease = 1 - Math.pow(1 - doorProgress, 3);
+        leftDoorPivot.rotation.y = -ease * 1.45;
+        rightDoorPivot.rotation.y = ease * 1.45;
+
+        desiredCamPos.set(0, 3.0, 22.8 - ease * 1.8);
+        desiredCamLook.set(0, 3.4, 4.0);
+        camera.position.lerp(desiredCamPos, dt * 2.4);
+        currentCamLook.lerp(desiredCamLook, dt * 2.4);
+        camera.lookAt(currentCamLook);
+
+        if (doorProgress >= 1) appState = "AUTO_WALK";
+      }
+      else if (appState === "AUTO_WALK") {
+        const wp = WAYPOINTS[wpIndex];
+        if (!wp) {
+          appState = "ENRIQUE_MEET";
+        } else if (!isPaused) {
+          if (alinaGroup.position.z < -128) {
+            balconyDoorProgress = Math.min(1, balconyDoorProgress + dt * 0.7);
+            const be = 1 - Math.pow(1 - balconyDoorProgress, 3);
+            balconyDoorL.rotation.y = -be * 1.45;
+            balconyDoorR.rotation.y = be * 1.45;
+          }
+
+          const dx = wp.x - alinaGroup.position.x;
+          const dz = wp.z - alinaGroup.position.z;
+          const dist = Math.hypot(dx, dz);
+
+          if (dist < 0.18) {
+            if (wp.type === "photo") {
+              appState = "AUTO_PHOTO";
+              photoElapsed = 0;
+              const pObj = paintingObjects[wp.index];
+              galleryLight.position.set(pObj.x + (pObj.side === "left" ? 2.4 : -2.4), pObj.y + 0.8, pObj.z);
+              showCaption(pObj.foto, true);
+            } else if (wp.type === "enrique_meet") {
+              appState = "ENRIQUE_MEET";
+              enriqueStepProgress = 0;
+              hudLevelName.textContent = "El Balcón de las Estrellas";
+              receiveLetterWrap.classList.remove("caption-exit");
+              receiveLetterWrap.classList.add("caption-enter");
+            } else {
+              wpIndex++;
+            }
+          } else {
+            const speed = 3.25;
+            alinaGroup.position.x += (dx / dist) * speed * dt;
+            alinaGroup.position.z += (dz / dist) * speed * dt;
+            alinaGroup.position.y = getFloorY(alinaGroup.position.z);
+            alinaGroup.rotation.y = Math.atan2(dx, dz);
+            animateAlinaWalk(elapsed, true);
+          }
+
+          hudLevelName.textContent = getLevelNameByZ(alinaGroup.position.z);
+          desiredCamPos.set(alinaGroup.position.x * 0.55, alinaGroup.position.y + 2.75, alinaGroup.position.z + 5.6);
+          desiredCamLook.set(alinaGroup.position.x * 0.7, alinaGroup.position.y + 1.65, alinaGroup.position.z - 2.2);
+          camera.position.lerp(desiredCamPos, dt * 2.8);
+          currentCamLook.lerp(desiredCamLook, dt * 3.2);
+          camera.lookAt(currentCamLook);
+        } else {
+          animateAlinaWalk(elapsed, false);
+        }
+      }
+      else if (appState === "AUTO_PHOTO") {
+        const wp = WAYPOINTS[wpIndex];
+        const pObj = paintingObjects[wp.index];
+        const faceYaw = pObj.side === "left" ? -Math.PI / 2 : Math.PI / 2;
+        alinaGroup.rotation.y += (faceYaw - alinaGroup.rotation.y) * dt * 4;
+        animateAlinaWalk(elapsed, false);
+
+        const offsetX = pObj.side === "left" ? 5.6 : -5.6;
+        desiredCamPos.set(pObj.x + offsetX, pObj.y + 0.15, pObj.z + 0.65);
+        desiredCamLook.set(pObj.x, pObj.y - 0.1, pObj.z);
+        camera.position.lerp(desiredCamPos, dt * 2.4);
+        currentCamLook.lerp(desiredCamLook, dt * 3.0);
+        camera.lookAt(currentCamLook);
+
+        if (!isPaused) {
+          photoElapsed += dt * 1000;
+          captionProgressBar.style.width = `${Math.min(100, (photoElapsed / CONFIG.tiempoPorFoto) * 100)}%`;
+          if (photoElapsed >= CONFIG.tiempoPorFoto) {
+            hideCaption();
+            wpIndex++;
+            appState = "AUTO_WALK";
+          }
+        }
+      }
+      else if (appState === "ENRIQUE_MEET" || appState === "LETTER") {
+        animateAlinaWalk(elapsed, false);
+        balconyDoorL.rotation.y = -1.45;
+        balconyDoorR.rotation.y = 1.45;
+
+        enriqueStepProgress = Math.min(1, enriqueStepProgress + dt * 0.75);
+        const ee = 1 - Math.pow(1 - enriqueStepProgress, 3);
+        enriqueGroup.position.z = -143.6 + ee * 1.4;
+        enriqueRightArm.rotation.x = -ee * 1.05;
+
+        desiredCamPos.set(2.4 + Math.sin(elapsed * 0.25) * 0.7, 18.6, -137.8);
+        desiredCamLook.set(0, 17.8, -142.0);
+        camera.position.lerp(desiredCamPos, dt * 2.2);
+        currentCamLook.lerp(desiredCamLook, dt * 2.4);
+        camera.lookAt(currentCamLook);
+      }
+      else if (appState === "DANCE_45") {
+        danceElapsed += dt;
+        const total = CONFIG.duracionBaileSegundos || 45;
+        const progress = Math.min(1, danceElapsed / total);
+        danceProgressBar.style.width = `${progress * 100}%`;
+
+        // Subtítulos poéticos rotando suavemente durante los 45 segundos
+        const subIdx = Math.min(
+          CONFIG.subtitulosBaile.length - 1,
+          Math.floor(progress * CONFIG.subtitulosBaile.length)
+        );
+        danceSubtitleText.textContent = CONFIG.subtitulosBaile[subIdx];
+
+        // Coreografía de vals: desplazamiento circular + giro elegante + balanceo suave del vestido
+        const orbitAngle = danceElapsed * 0.42;
+        danceCouplePivot.position.x = Math.sin(orbitAngle) * 2.2;
+        danceCouplePivot.position.z = -142.4 + Math.cos(orbitAngle) * 1.8;
+        danceCouplePivot.position.y = 16.5 + Math.abs(Math.sin(danceElapsed * 2.2)) * 0.05;
+        danceCouplePivot.rotation.y = danceElapsed * 0.68;
+
+        // Vueltas delicadas de Alina cada ~11 segundos
+        const twirlCycle = danceElapsed % 11.5;
+        if (twirlCycle > 8.5 && twirlCycle < 10.5) {
+          const tp = (twirlCycle - 8.5) / 2.0;
+          alinaGroup.rotation.y = Math.PI + tp * Math.PI * 2;
+          alinaSkirt.rotation.z = Math.sin(tp * Math.PI) * 0.14;
+        } else {
+          alinaGroup.rotation.y = Math.PI;
+          alinaSkirt.rotation.z = Math.sin(danceElapsed * 2.6) * 0.06;
+        }
+
+        // Cámara cinematográfica orbitando alrededor de la pareja bajo la luna
+        const camAngle = danceElapsed * 0.24;
+        const camDist = 5.4 + Math.sin(danceElapsed * 0.35) * 1.1;
+        desiredCamPos.set(
+          danceCouplePivot.position.x + Math.sin(camAngle) * camDist,
+          18.2 + Math.sin(danceElapsed * 0.4) * 0.5,
+          danceCouplePivot.position.z + Math.cos(camAngle) * camDist
+        );
+        desiredCamLook.set(danceCouplePivot.position.x, 17.7, danceCouplePivot.position.z);
+        camera.position.lerp(desiredCamPos, dt * 2.5);
+        currentCamLook.lerp(desiredCamLook, dt * 2.8);
+        camera.lookAt(currentCamLook);
+
+        if (danceElapsed >= total) {
+          enterFireworksFinale();
+        }
+      }
+      else if (appState === "FIREWORKS") {
+        fireworksElapsed += dt;
+        if (fireworksElapsed >= nextFireworkTime) {
+          launchFirework(Math.random() < 0.32);
+          nextFireworkTime = fireworksElapsed + 0.85 + Math.random() * 0.9;
+        }
+
+        // Mostrar la barra final después de 4.5 segundos disfrutando los cohetes
+        if (fireworksElapsed > 4.5 && finalBar.classList.contains("hidden-soft")) {
+          finalBar.classList.remove("hidden-soft");
+        }
+
+        // Cámara detrás de Enrique y Alina contemplando los cohetes en el cielo estrellado
+        desiredCamPos.set(Math.sin(elapsed * 0.2) * 1.4, 18.2, -138.6);
+        desiredCamLook.set(0, 23.5, -158.0);
+        camera.position.lerp(desiredCamPos, dt * 1.8);
+        currentCamLook.lerp(desiredCamLook, dt * 1.8);
+        camera.lookAt(currentCamLook);
+      }
+      else if (appState === "PHOTO_VIEWER") {
+        const pObj = paintingObjects[viewerIndex];
+        galleryLight.position.set(pObj.x + (pObj.side === "left" ? 2.4 : -2.4), pObj.y + 0.8, pObj.z);
+        const offsetX = pObj.side === "left" ? 5.6 : -5.6;
+        desiredCamPos.set(pObj.x + offsetX, pObj.y + 0.15, pObj.z + 0.65);
+        desiredCamLook.set(pObj.x, pObj.y - 0.1, pObj.z);
+        camera.position.lerp(desiredCamPos, dt * 3.0);
+        currentCamLook.lerp(desiredCamLook, dt * 3.0);
+        camera.lookAt(currentCamLook);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>
